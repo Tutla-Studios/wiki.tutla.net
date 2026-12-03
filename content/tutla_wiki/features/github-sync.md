@@ -2,7 +2,7 @@
 title: "GitHub sync"
 summary: "Mirror a folder of a GitHub repository into the wiki by adding a github.txt file. Covers setup, how files become pages, linking, limits and troubleshooting."
 created: "2026-11-01"
-updated: "2026-11-10"
+updated: "2026-12-04"
 isdoc: true
 ---
 
@@ -103,13 +103,26 @@ Restarting the server does **not** refresh anything by itself. It only serves wh
 
 ### Refreshing immediately
 
-Set a `REVALIDATE_SECRET` environment variable on the server, then call:
+Set a `REVALIDATE_SECRET` environment variable on the server. It must be at least 32 characters; generate one with `openssl rand -hex 32`. Then `POST` to `/api/revalidate`. This clears every GitHub cache and marks all pages stale.
 
-```text
-https://wiki.tutla.net/api/revalidate?secret=YOUR_SECRET
+**As a GitHub webhook (recommended).** In the synced repository go to *Settings → Webhooks → Add webhook*:
+
+| Field | Value |
+| --- | --- |
+| Payload URL | `https://wiki.tutla.net/api/revalidate` |
+| Content type | `application/json` |
+| Secret | the value of `REVALIDATE_SECRET` |
+| Events | Just the push event |
+
+GitHub signs each delivery with the secret (`X-Hub-Signature-256`), so the secret never appears in the URL.
+
+**By hand:**
+
+```bash
+curl -X POST -H "Authorization: Bearer $REVALIDATE_SECRET" https://wiki.tutla.net/api/revalidate
 ```
 
-This clears every GitHub cache and marks all pages stale. It accepts `GET` and `POST`, so you can add it as a **webhook** (push events) on a synced repository and the wiki will update on every push. Without the variable set, the endpoint always answers `401`.
+The old `?secret=` query parameter still works with `POST`, but avoid it: URLs end up in proxy logs. `GET` is no longer accepted. The endpoint answers `401` when the secret is missing, wrong or shorter than 32 characters, and `429` after 10 calls a minute from one address.
 
 ## Rate limits and private repositories
 

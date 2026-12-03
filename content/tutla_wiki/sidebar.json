@@ -23,5 +23,6 @@
         "Search": "/tutla_wiki/features/search",
         "SEO and indexing": "/tutla_wiki/features/seo"
     },
+    "Deployment and security": "/tutla_wiki/deployment",
     "Contributing": "/tutla_wiki/contributing"
 }

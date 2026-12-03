@@ -2,7 +2,7 @@
 title: "Search"
 summary: "How the wiki's full-text search works and how to write pages that are easy to find."
 created: "2026-11-01"
-updated: "2026-11-01"
+updated: "2026-12-04"
 isdoc: true
 ---
 
@@ -32,4 +32,4 @@ Matching is fuzzy, so small typos still find the right page. The top ten results
 
 ## For maintainers
 
-The search index is built from the files in `content/` the first time the search endpoint is called after the server starts. Restarting or redeploying refreshes it. The endpoint is `/api/search?q=your+query`, and it is blocked for crawlers in `robots.txt` so only the in-page search box uses it.
+The search index is built from the files in `content/` the first time the search endpoint is called after the server starts. Restarting or redeploying refreshes it. The endpoint is `/api/search?q=your+query`, and it is blocked for crawlers in `robots.txt` so only the in-page search box uses it. Queries are cut to 100 characters and each address may make 60 searches a minute (after that it gets `429`). Result snippets are HTML-escaped on the server; the only markup in them is the `<mark>` around the match.
