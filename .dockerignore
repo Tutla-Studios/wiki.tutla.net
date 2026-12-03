@@ -1,0 +1,29 @@
+# Never send secrets or local state into the build context
+.env
+.env.*
+!.env_example
+*.pem
+*.key
+.git
+.gitignore
+.claude
+.vscode
+.idea
+
+# Build output / deps are produced inside the image
+node_modules
+.next
+out
+build
+coverage
+*.tsbuildinfo
+next-env.d.ts
+
+# Not needed at runtime
+Dockerfile
+.dockerignore
+SECURITY_AUDIT.md
+README.md
+CLAUDE.md
+src/e.sh
+npm-debug.log*
