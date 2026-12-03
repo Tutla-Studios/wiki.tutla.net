@@ -147,7 +147,7 @@ export default function Search() {
                 <div
                   className="text-xs text-[#8b949e] mt-0.5 line-clamp-2 leading-relaxed
                     [&_mark]:bg-[#f0883e]/20 [&_mark]:text-[#f0883e] [&_mark]:rounded-sm [&_mark]:px-0.5"
-                  dangerouslySetInnerHTML={{ __html: hit.snippetHtml || hit.summary }}
+                  dangerouslySetInnerHTML={{ __html: hit.snippetHtml /* escaped server-side */ }}
                 />
               </div>
 

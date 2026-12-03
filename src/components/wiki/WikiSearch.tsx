@@ -80,7 +80,7 @@ export default function WikiSearch() {
               <div className="text-sm font-semibold text-[#79c0ff]">{hit.title}</div>
               <div
                 className="mt-0.5 line-clamp-1 text-xs text-[#8b949e] [&_mark]:bg-[#f0883e]/20 [&_mark]:text-[#f0883e]"
-                dangerouslySetInnerHTML={{ __html: hit.snippetHtml || hit.summary }}
+                dangerouslySetInnerHTML={{ __html: hit.snippetHtml /* escaped server-side */ }}
               />
             </a>
           ))}
