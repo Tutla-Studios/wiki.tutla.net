@@ -1,5 +1,6 @@
 import fs from "fs"
 import path from "path"
+import { containedPath, isSafeSlug } from "./security"
 
 export interface DocNode {
   name: string
@@ -66,8 +67,10 @@ export interface SidebarConfig {
 // Read and interpret a project's sidebar.json, splitting the reserved
 // configuration keys (external links + FAQ) from the actual page tree.
 export function loadSidebarConfig(project: string): SidebarConfig | null {
-  const sidebarPath = path.join(CONTENT_ROOT, project, "sidebar.json")
-  if (!fs.existsSync(sidebarPath)) return null
+  // `project` is the first URL segment: never let it leave /content.
+  if (!isSafeSlug([project])) return null
+  const sidebarPath = containedPath(CONTENT_ROOT, project, "sidebar.json")
+  if (!sidebarPath || !fs.existsSync(sidebarPath)) return null
 
   try {
     return parseSidebarConfig(fs.readFileSync(sidebarPath, "utf8"), project)

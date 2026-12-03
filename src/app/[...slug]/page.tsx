@@ -8,7 +8,8 @@ import MdxRenderer from "@/components/MdxRenderer"
 import DocLayout from "@/components/doc/DocLayout"
 import WikiLayout from "@/components/wiki/WikiLayout"
 import type { Metadata } from "next"
-import { redirect } from "next/navigation"
+import { notFound, redirect, unstable_rethrow } from "next/navigation"
+import { containedPath, isSafeSlug, jsonLdString } from "@/lib/security"
 import {
   getAllRemotePages,
   findRemotePage,
@@ -85,13 +86,19 @@ export async function generateStaticParams(): Promise<{ slug: string[] }[]> {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function resolveFilePath(slugParts: string[]): string | null {
+  // Slug segments come straight from the URL: refuse anything that could
+  // escape /content (../, encoded separators, dotfiles such as /.env).
+  if (!isSafeSlug(slugParts)) return null
+
   // Try exact match: /content/a/b/c.md
-  const direct = path.join(CONTENT_ROOT, ...slugParts) + ".md"
-  if (fs.existsSync(direct)) return direct
+  const dir = containedPath(CONTENT_ROOT, ...slugParts)
+  if (!dir) return null
+  const direct = dir + ".md"
+  if (fs.existsSync(direct) && fs.statSync(direct).isFile()) return direct
 
   // Try index: /content/a/b/c/index.md
-  const index = path.join(CONTENT_ROOT, ...slugParts, "index.md")
-  if (fs.existsSync(index)) return index
+  const index = path.join(dir, "index.md")
+  if (fs.existsSync(index) && fs.statSync(index).isFile()) return index
 
   return null
 }
@@ -143,6 +150,7 @@ export async function generateMetadata({
   try {
   const resolvedParams = await params
   const slugParts = (resolvedParams.slug ?? ["index"]).map((s) => s.toLowerCase())
+  if (!isSafeSlug(slugParts)) return { title: SITE_NAME, robots: { index: false } }
 
   const filePath = resolveFilePath(slugParts)
   if (!filePath) {
@@ -219,6 +227,7 @@ export async function generateMetadata({
     },
   }
   } catch (error) {
+    unstable_rethrow(error) // let redirect()/notFound() through
     console.error("Error in generateMetadata:", error)
     return { title: SITE_NAME }
   }
@@ -256,7 +265,7 @@ async function renderRemote(remote: RemotePage, rc: RemoteContent, slugParts: st
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <DocLayout
         title={title}
         docsTree={docsTree}
@@ -282,6 +291,8 @@ export default async function WikiPage({
   try {
     const resolvedParams = await params
     const slugParts = (resolvedParams.slug ?? ["index"]).map((s) => s.toLowerCase())
+    // Scanner noise (/.env, /../../etc/passwd, …): real 404, nothing rendered or cached.
+    if (!isSafeSlug(slugParts)) notFound()
 
     const filePath = resolveFilePath(slugParts)
 
@@ -319,16 +330,7 @@ export default async function WikiPage({
       if (remote && remoteContent) return renderRemote(remote, remoteContent, slugParts)
     }
 
-    if (!filePath) {
-      return (
-        <div className="flex items-center justify-center min-h-screen bg-[#0d1117] text-[#c9d1d9]">
-          <div className="text-center">
-            <h1 className="text-4xl font-bold mb-4">404</h1>
-            <p className="text-[#8b949e]">Page not found</p>
-          </div>
-        </div>
-      )
-    }
+    if (!filePath) notFound()
 
     const fileContent = fs.readFileSync(filePath, "utf8")
     const { content, data } = matter(fileContent)
@@ -381,7 +383,7 @@ export default async function WikiPage({
       <>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+          dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }}
         />
 
         {isDoc ? (
@@ -414,6 +416,7 @@ export default async function WikiPage({
       </>
     )
   } catch (error) {
+    unstable_rethrow(error) // let redirect()/notFound() through
     console.error("Error in WikiPage:", error)
     return (
       <div className="p-6 bg-red-900/20 text-red-300">
