@@ -50,6 +50,7 @@ The app needs no Linux capabilities. Do not make the root filesystem read-only: 
 
 - **Security headers** are set in `next.config.mjs`: a Content-Security-Policy, `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy` and HSTS.
 - **Unknown or unsafe URLs return a real 404.** Paths with `..`, dot-files such as `/.env` or encoded slashes are rejected before the filesystem is touched.
+- **The Next.js image optimizer is off** (`images.unoptimized` in `next.config.mjs`) because the wiki does not use `next/image`, so `/_next/image` returns 404. Images in Markdown are served as-is. If you ever add `next/image`, turn it back on deliberately and never add broad `remotePatterns`.
 - **Rate limits** apply per IP address: 60 searches a minute and 10 revalidate calls a minute. They are kept in memory, so they reset when the server restarts.
 - **Dependencies** are kept on patched releases. Run `npm audit` before every release; it should report 0 vulnerabilities.
 

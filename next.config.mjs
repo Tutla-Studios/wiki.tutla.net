@@ -35,6 +35,10 @@ const securityHeaders = [
 /** @type {import("next").NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // The wiki never uses next/image. Turning the optimizer off removes the
+  // /_next/image endpoint and its sharp/libvips attack surface (several
+  // unauthenticated-RCE advisories in 2026 were in that code path).
+  images: { unoptimized: true },
   productionBrowserSourceMaps: false,
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
