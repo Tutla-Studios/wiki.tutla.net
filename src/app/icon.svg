@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="Tutla Wiki">
+<title>Tutla Wiki</title>
+<rect x="3.25" y="3.25" width="93.5" height="93.5" rx="18.75" fill="#0d1117" stroke="#30363d" stroke-width="2.5"/>
+<path d="M21 21 L79 21 L79 29 L21 29 Z" fill="#388bfd"/>
+<path d="M46 29 L54 29 L54 49 L46 49 Z" fill="#388bfd"/>
+<path d="M15.23 36.33 L33.92 89.38 L50 56.18 L66.08 89.38 L84.77 36.33 L77.23 33.67 L64.92 68.62 L50 37.82 L35.08 68.62 L22.77 33.67 Z" fill="#f0f6fc"/>
+</svg>
