@@ -57,7 +57,7 @@ Relative references are rewritten automatically so they keep working:
 - `[next](./events.md)` becomes a link to the matching wiki page, if that file is part of the sync.
 - A link to a file that is not synced, such as a `.jar`, goes to its page on GitHub.
 
-Absolute links and `#anchors` are left untouched.
+Absolute links, such as `[events](/tusk/reference/events)`, and `#anchors` are left untouched, so a synced page can link to any page on the wiki. An image with an absolute path, like `![logo](/assets/logo.png)`, is loaded from the repository root.
 
 Synced Markdown is compiled as plain Markdown, not MDX, so curly braces and angle brackets in a README will not break the build.
 

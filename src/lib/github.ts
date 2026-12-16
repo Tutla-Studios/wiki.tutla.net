@@ -283,6 +283,9 @@ function rewriteLinks(md: string, page: RemotePage, pages: RemotePage[]): string
   const dir = page.repoPath.split("/").slice(0, -1)
   return md.replace(/(!?)\[([^\]]*)\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/g, (full, bang, text, url, title) => {
     if (/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(url)) return full
+    // An absolute link such as /tusk/reference/types is a wiki URL, not a repository path, so it is
+    // left as written (images still resolve against the repository below).
+    if (!bang && url.startsWith("/")) return full
     let target: string[]
     const [urlPath, hash] = url.split("#")
     if (urlPath.startsWith("/")) target = urlPath.split("/").filter(Boolean)
