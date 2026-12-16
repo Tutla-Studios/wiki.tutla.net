@@ -2,7 +2,7 @@
 title: "GitHub sync"
 summary: "Mirror a folder of a GitHub repository into the wiki by adding a github.txt file. Covers setup, how files become pages, linking, limits and troubleshooting."
 created: "2026-11-01"
-updated: "2026-12-04"
+updated: "2026-12-16"
 isdoc: true
 ---
 
@@ -77,7 +77,7 @@ A `sidebar.json` at the root of the synced folder is not turned into a page. It 
 
 If the project also has a local `content/<project>/sidebar.json`, the local one wins and the synced sidebar only fills in missing links and FAQ entries.
 
-This lets a project keep its whole documentation in its own repository. Tums does this: `content/tums/` only contains `github.txt`, pointing at the `docs` folder of the Tums repository, which holds the pages and `sidebar.json`.
+This lets a project keep its whole documentation in its own repository. Tums does this: `content/tums/` only contains `github.txt`, pointing at the `docs` folder of the Tums repository, which holds the pages and `sidebar.json`. TuSK works the same way: `content/tusk/github.txt` points at the `docs` folder of the TuSK repository, where `docs/generate.py` builds the reference pages from TuSK's source.
 
 ## Combining with local pages
 
