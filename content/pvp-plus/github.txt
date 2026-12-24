@@ -1,0 +1,3 @@
+# PvP+ docs live in the PvP-Plus repository (docs/ folder) and are synced from GitHub.
+# See /tutla_wiki/features/github-sync
+https://github.com/Tutla-Studios/PvP-Plus/tree/master/docs
