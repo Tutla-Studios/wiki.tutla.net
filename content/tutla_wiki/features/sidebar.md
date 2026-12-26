@@ -12,7 +12,7 @@ A documentation project can ship a `sidebar.json` file next to its `index.md`. I
 
 ```json
 {
-    "github": "https://github.com/TutlaMC/tums",
+    "github": "https://github.com/Tutla-Studios/tums",
     "modrinth": "https://modrinth.com/mod/tums",
     "website": "https://tutla.net/tums",
     "faq": {

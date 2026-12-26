@@ -97,7 +97,7 @@ ${sections}
 ## External Links
 
 - Website: https://tutla.net
-- GitHub: https://github.com/TutlaMC
+- GitHub: https://github.com/Tutla-Studios
 - Discord: https://discord.tutla.net
 `
 

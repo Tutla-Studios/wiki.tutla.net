@@ -17,7 +17,7 @@ You do not need to run anything locally for a small text fix. Every page has an 
 ## Run the wiki locally
 
 ```bash
-git clone https://github.com/TutlaMC/wiki.tutla.net
+git clone https://github.com/Tutla-Studios/wiki.tutla.net
 cd wiki.tutla.net
 npm install
 npm run dev

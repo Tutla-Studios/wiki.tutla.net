@@ -21,7 +21,7 @@ Every page is written in Markdown and stored in the wiki's public repository, so
 
 New to writing for the wiki? Read the full contributor documentation: the [Tutla Wiki docs](/tutla_wiki), the step-by-step [tutorial](/tutla_wiki/tutorial) and the [contributing guide](/tutla_wiki/contributing).
 
-The wiki is open source. To fix a typo or add a page, use the **Edit** link at the top of any article, or open a pull request against the repository on [GitHub](https://github.com/TutlaMC/wiki.tutla.net).
+The wiki is open source. To fix a typo or add a page, use the **Edit** link at the top of any article, or open a pull request against the repository on [GitHub](https://github.com/Tutla-Studios/wiki.tutla.net).
 
 ## See also
 
