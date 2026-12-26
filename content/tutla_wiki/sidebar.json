@@ -19,6 +19,7 @@
     },
     "Features": {
         "Sidebar and FAQ": "/tutla_wiki/features/sidebar",
+        "How do I pages": "/tutla_wiki/features/how-do-i",
         "GitHub sync": "/tutla_wiki/features/github-sync",
         "Search": "/tutla_wiki/features/search",
         "SEO and indexing": "/tutla_wiki/features/seo"

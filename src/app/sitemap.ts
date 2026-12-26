@@ -6,6 +6,7 @@ import path from "path"
 import matter from "gray-matter"
 import type { MetadataRoute } from "next"
 import { getAllRemotePages } from "@/lib/github"
+import { HOW_DO_I, getHowDoIEntries } from "@/lib/howdoi"
 
 const CONTENT_ROOT = path.join(process.cwd(), "content")
 const SITE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://wiki.tutla.net"
@@ -77,6 +78,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (have.has(url)) continue
     const depth = page.slug.split("/").filter(Boolean).length
     entries.push({ url, changeFrequency: "weekly", priority: depth <= 2 ? 0.6 : 0.4 })
+  }
+  const howDoI = await getHowDoIEntries()
+  if (howDoI.length > 0) {
+    entries.push({ url: `${SITE_URL}/${HOW_DO_I}`, changeFrequency: "weekly", priority: 0.7 })
+    for (const e of howDoI) entries.push({ url: `${SITE_URL}${e.url}`, changeFrequency: "weekly", priority: 0.5 })
   }
   entries.unshift({ url: SITE_URL, changeFrequency: "daily", priority: 1.0 })
   return entries

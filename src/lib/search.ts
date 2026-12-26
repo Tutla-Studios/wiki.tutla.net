@@ -2,6 +2,7 @@ import fs from "fs"
 import path from "path"
 import matter from "gray-matter"
 import { getAllRemotePages, loadRemoteContent, remoteTitle } from "./github"
+import { getHowDoIEntries } from "./howdoi"
 
 const CONTENT_ROOT = path.join(process.cwd(), "content")
 
@@ -51,5 +52,12 @@ export async function makeSearchIndex() {
     )
     for (const b of batch) if (b) remote.push(b)
   }
-  return [...local, ...remote]
+  // Generated "How do I" pages (one per FAQ question).
+  const howDoI = (await getHowDoIEntries()).map((e) => ({
+    title: e.question,
+    summary: e.answer,
+    path: e.url,
+    content: `${e.question}\n\n${e.answer}`,
+  }))
+  return [...local, ...remote, ...howDoI]
 }

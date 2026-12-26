@@ -2,6 +2,7 @@ import fs from "fs"
 import path from "path"
 import matter from "gray-matter"
 import { getAllRemotePages, loadRemoteContent, remoteTitle } from "@/lib/github"
+import { getHowDoIEntries } from "@/lib/howdoi"
 
 export const revalidate = 3600
 
@@ -58,7 +59,12 @@ export async function GET() {
     }
     remote.push({ slug, title, summary })
   }
-  const pages = [...local, ...remote].sort((a, b) => a.slug.localeCompare(b.slug))
+  const howDoI: Page[] = (await getHowDoIEntries()).map((e) => ({
+    slug: e.url.replace(/^\//, ""),
+    title: e.question,
+    summary: e.answer,
+  }))
+  const pages = [...local, ...remote, ...howDoI].sort((a, b) => a.slug.localeCompare(b.slug))
 
   // Group by top-level project (first slug segment).
   const groups = new Map<string, Page[]>()

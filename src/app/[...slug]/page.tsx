@@ -21,6 +21,7 @@ import {
   type RemotePage,
   type RemoteContent,
 } from "@/lib/github"
+import { HOW_DO_I, findHowDoIEntry, getHowDoIProjects, howDoITree } from "@/lib/howdoi"
 
 const CONTENT_ROOT = path.join(process.cwd(), "content")
 const SITE_URL = "https://wiki.tutla.net"
@@ -67,6 +68,12 @@ export async function generateStaticParams(): Promise<{ slug: string[] }[]> {
       const config = await getProjectSidebar(entry.name)
       if (config?.faq) params.push({ slug: [entry.name, "faq"] })
     }
+  }
+
+  // Generated "How do I" pages, one per FAQ question across all projects.
+  params.push({ slug: [HOW_DO_I] })
+  for (const p of await getHowDoIProjects()) {
+    for (const e of p.entries) params.push({ slug: [HOW_DO_I, e.project, e.slug] })
   }
 
   // GitHub-backed pages (github.txt mounts)
@@ -153,6 +160,32 @@ export async function generateMetadata({
   if (!isSafeSlug(slugParts)) return { title: SITE_NAME, robots: { index: false } }
 
   const filePath = resolveFilePath(slugParts)
+  if (!filePath && slugParts[0] === HOW_DO_I) {
+    if (slugParts.length === 1) {
+      const t = "How do I"
+      const d = "Short answers to common questions about Tutla projects, collected from every project's FAQ."
+      return {
+        title: `${t} — ${SITE_NAME}`,
+        description: d,
+        alternates: { canonical: `${SITE_URL}/${HOW_DO_I}` },
+        openGraph: { title: t, description: d, url: `${SITE_URL}/${HOW_DO_I}`, siteName: SITE_NAME, type: "website" },
+      }
+    }
+    const entry = slugParts.length === 3 ? await findHowDoIEntry(slugParts[1], slugParts[2]) : null
+    if (entry) {
+      const d = entry.answer.length > 160 ? entry.answer.slice(0, 157).trimEnd() + "…" : entry.answer
+      const url = `${SITE_URL}${entry.url}`
+      return {
+        title: `${entry.question} — ${entry.projectTitle} — ${SITE_NAME}`,
+        description: d,
+        alternates: { canonical: url },
+        openGraph: { title: entry.question, description: d, url, siteName: SITE_NAME, type: "article" },
+        twitter: { card: "summary", title: entry.question, description: d },
+        robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
+      }
+    }
+    return { title: SITE_NAME }
+  }
   if (!filePath) {
     const remote = await findRemotePage(slugParts)
     const remoteContent = remote ? await loadRemoteContent(remote) : null
@@ -281,6 +314,104 @@ async function renderRemote(remote: RemotePage, rc: RemoteContent, slugParts: st
   )
 }
 
+// ─── "How do I" pages (generated from FAQs) ───────────────────────────────────
+
+async function renderHowDoI(slugParts: string[]) {
+  const projects = await getHowDoIProjects()
+  const tree = howDoITree(projects)
+
+  if (slugParts.length === 1) {
+    return (
+      <DocLayout
+        title="How do I"
+        docsTree={tree}
+        currentSlug={`/${HOW_DO_I}`}
+        headings={projects.map((p) => ({ text: p.title, level: 2 }))}
+        editUrl="https://github.com/Tutla-Studios/wiki.tutla.net/blob/main/src/lib/howdoi.ts"
+        breadcrumbs={[HOW_DO_I]}
+      >
+        <p>
+          Short answers to common questions about Tutla projects. These pages are made from the FAQ of each
+          project, so a question added to a project&apos;s FAQ shows up here on its own.
+        </p>
+        {projects.map((p) => (
+          <section key={p.project}>
+            <h2 id={slugifyHeading(p.title)}>{p.title}</h2>
+            <ul>
+              {p.entries.map((e) => (
+                <li key={e.slug}>
+                  <a href={e.url}>{e.question}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+        <p>
+          Can&apos;t find your question? Open a ticket in the <a href="https://discord.tutla.net">Tutla Discord</a>.
+        </p>
+      </DocLayout>
+    )
+  }
+
+  if (slugParts.length !== 3) return null
+  const project = projects.find((p) => p.project === slugParts[1])
+  const entry = project?.entries.find((e) => e.slug === slugParts[2])
+  if (!project || !entry) return null
+  const others = project.entries.filter((e) => e.slug !== entry.slug)
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: [
+      {
+        "@type": "Question",
+        name: entry.question,
+        acceptedAnswer: { "@type": "Answer", text: entry.answer },
+      },
+    ],
+  }
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
+      <DocLayout
+        title={entry.question}
+        docsTree={tree}
+        currentSlug={entry.url}
+        headings={[
+          { text: "Read more", level: 2 },
+          ...(others.length ? [{ text: `More about ${project.title}`, level: 2 }] : []),
+        ]}
+        editUrl={project.editUrl}
+        breadcrumbs={[HOW_DO_I, project.project]}
+      >
+        <p>{entry.answer}</p>
+        <h2 id="read-more">Read more</h2>
+        <ul>
+          <li>
+            <a href={`/${project.project}`}>{project.title} docs</a>
+          </li>
+          <li>
+            <a href={`/${project.project}/faq`}>{project.title} FAQ</a>
+          </li>
+        </ul>
+        {others.length > 0 && (
+          <>
+            <h2 id={slugifyHeading(`More about ${project.title}`)}>More about {project.title}</h2>
+            <ul>
+              {others.map((e) => (
+                <li key={e.slug}>
+                  <a href={e.url}>{e.question}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+      </DocLayout>
+    </>
+  )
+}
+
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default async function WikiPage({
@@ -321,6 +452,13 @@ export default async function WikiPage({
           </DocLayout>
         )
       }
+    }
+
+    // Generated "How do I" pages, built from every project's FAQ.
+    if (!filePath && slugParts[0] === HOW_DO_I) {
+      const page = await renderHowDoI(slugParts)
+      if (page) return page
+      notFound()
     }
 
     // GitHub-backed page (github.txt mount)

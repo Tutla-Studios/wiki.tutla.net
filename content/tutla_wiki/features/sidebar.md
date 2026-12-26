@@ -56,6 +56,8 @@ Each entry in `faq` is a question mapped to its answer. The wiki turns them into
 
 Answers are plain text. For longer explanations, write a normal page and link to it from the answer.
 
+Every question also gets its own page in the [How do I](/tutla_wiki/features/how-do-i) section.
+
 ## Without a sidebar.json
 
 If a documentation project has no `sidebar.json`, the sidebar is built from the folder structure, sorted alphabetically. That is fine for small projects, but you lose control of order, labels and links. Add a `sidebar.json` as soon as a project has more than a few pages.
