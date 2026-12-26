@@ -19,7 +19,7 @@ His early life is relatively unknown. He was born and raised up in a Palestinian
 ## Contribution To Tyler Vitelli's Discord
 ---
 
-On September 24, 2024 (**this date is inaccurate due to rejoining**) Shade joined the Tyler Vitelli Discord as a [gretcher](/gretcher), he made a slow rise onto admin along with Aaron (another Co-Owner of Tyler Vitelli's Discord). His early contributions were noticeable and kept him next in line for ownership of the server along with [spring](/spring). After the *Lucas Incident* he had brought the Sapphire Bot to the Discord Server & since then,the server's core infrastrucutre, auto-moderation, staff management & anti-nuking is based on the Sapphire Bot. 
+On September 24, 2024 (**this date is inaccurate due to rejoining**) Shade joined the Tyler Vitelli Discord as a gretcher, he made a slow rise onto admin along with Aaron (another Co-Owner of Tyler Vitelli's Discord). His early contributions were noticeable and kept him next in line for ownership of the server along with [spring](/spring). After the *Lucas Incident* he had brought the Sapphire Bot to the Discord Server & since then,the server's core infrastrucutre, auto-moderation, staff management & anti-nuking is based on the Sapphire Bot. 
 
 ### Lucas Incident
 

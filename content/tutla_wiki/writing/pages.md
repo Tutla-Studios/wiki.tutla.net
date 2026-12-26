@@ -12,7 +12,7 @@ The wiki has two page layouts. A single frontmatter field, `isdoc`, picks betwee
 
 A standalone, encyclopedia-style page. It shows the title, the summary, the first image from your content as a header image, the created and updated dates, and an outline of headings.
 
-Use it for people, concepts, small projects and anything that fits in one page. See [Shade](/shade) or [Ehan](/ehan) for examples.
+Use it for people, concepts, small projects and anything that fits in one page. See [Shade](/shade) for an example.
 
 ## Documentation layout (`isdoc: true`)
 

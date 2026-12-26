@@ -10,7 +10,7 @@ Local pages are compiled as MDX. A bare curly brace or less-than sign in normal 
 
 ## Fix
 
-- Wrap code and symbols in backticks, like `` `a < b` ``.
+- Wrap code and symbols in backticks, like `a < b`.
 - Or escape the character with a backslash.
 
 Run `npm run build` before you open a pull request. A broken page fails there instead of after merge.
