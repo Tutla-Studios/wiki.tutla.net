@@ -30,12 +30,11 @@ BuildKit is required (Coolify uses it by default).
 | Variable | When | Purpose |
 | --- | --- | --- |
 | `NEXT_PUBLIC_BASE_URL` | build | Public URL used in the sitemap, `robots.txt`, `llms.txt` and metadata. Defaults to `https://wiki.tutla.net`. It is public, so never put a secret in a `NEXT_PUBLIC_` variable. |
-| `GITHUB_TOKEN` | build and runtime | Optional. Raises the GitHub rate limit and reads private synced repositories. Use a fine-grained token with *Contents: Read-only* on the synced repos only. At build time pass it as a BuildKit secret (`--secret id=github_token,env=GITHUB_TOKEN`), never as a build argument. |
+| `GITHUB_TOKEN` | build and runtime | Optional. Raises the GitHub rate limit and reads private synced repositories. Use a fine-grained token limited to the synced repos. With [writing from the wiki](/tutla_wiki/features/posting) on, it also needs *Contents* and *Pull requests: Read and write*, which a fine-grained token gives on every repository it covers. At build time pass it as a BuildKit secret (`--secret id=github_token,env=GITHUB_TOKEN`), never as a build argument. |
 | `REVALIDATE_SECRET` | runtime | At least 32 characters. Protects [`/api/revalidate`](/tutla_wiki/features/github-sync#refreshing-immediately). |
 | `TUTLA_CLIENT_ID` | runtime | Optional. The wiki's app on Tutla Account, which turns on signing in for [writing from the wiki](/tutla_wiki/features/posting). |
 | `TUTLA_CLIENT_SECRET` | runtime | Optional. That app's secret. Sign-in uses PKCE, so it works without one. |
 | `WIKI_SESSION_SECRET` | runtime | At least 32 random characters. Signs the sign-in cookie. Without it nobody can sign in. |
-| `WIKI_GITHUB_TOKEN` | runtime | Optional. A token with *Contents* and *Pull requests: Read and write* on this repository only, used to open pull requests for pages written in the wiki. Keep `GITHUB_TOKEN` read-only. |
 | `WIKI_EDITORS` | runtime | Optional. Tutla usernames, separated by commas, who may publish their own pages without review. |
 
 Keep `.env` files out of Git and out of the image. Both `.gitignore` and `.dockerignore` already exclude them.

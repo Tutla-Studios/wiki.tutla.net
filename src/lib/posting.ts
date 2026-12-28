@@ -2,7 +2,8 @@
 // A page written in /write is sent to GitHub as a pull request on this
 // repository, so every change is reviewed and kept in git history. People in
 // WIKI_EDITORS can merge their own right away. Needs a token that can write
-// to the repository: WIKI_GITHUB_TOKEN, or GITHUB_TOKEN when that one can.
+// to the repository: the same GITHUB_TOKEN the sync uses, so it needs
+// Contents and Pull requests: Read and write on this repository.
 //   WIKI_REPO     defaults to Tutla-Studios/wiki.tutla.net
 //   WIKI_BRANCH   defaults to main
 import fs from "fs"
@@ -17,7 +18,7 @@ const CONTENT_ROOT = path.join(process.cwd(), "content")
 
 export const repo = () => process.env.WIKI_REPO || "Tutla-Studios/wiki.tutla.net"
 export const baseBranch = () => process.env.WIKI_BRANCH || "main"
-const token = () => process.env.WIKI_GITHUB_TOKEN || process.env.GITHUB_TOKEN || ""
+const token = () => process.env.GITHUB_TOKEN || ""
 
 export function postingConfigured(): boolean {
   return Boolean(token())

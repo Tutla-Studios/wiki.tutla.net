@@ -33,7 +33,7 @@ The editor needs these environment variables on the server:
 | `TUTLA_CLIENT_ID` | The wiki's app on [account.tutla.net](https://account.tutla.net), with `https://wiki.tutla.net/api/auth/callback` as its redirect URI and the `identify` scope |
 | `TUTLA_CLIENT_SECRET` | That app's secret. Optional, since sign-in uses PKCE |
 | `WIKI_SESSION_SECRET` | At least 32 random characters, used to sign the sign-in cookie |
-| `WIKI_GITHUB_TOKEN` | A GitHub token that can create branches and pull requests on the wiki repository (contents and pull requests: read and write). Falls back to `GITHUB_TOKEN` |
+| `GITHUB_TOKEN` | The token the wiki already uses for GitHub sync. It also needs Contents and Pull requests set to Read and write on the wiki repository, so it can open pull requests |
 | `WIKI_EDITORS` | Optional. Tutla usernames, separated by commas, who may publish without review |
 
 Without them the editor and preview still work, and the send button offers to open the page on GitHub instead.
