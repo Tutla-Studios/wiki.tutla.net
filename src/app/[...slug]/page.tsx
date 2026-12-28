@@ -8,7 +8,7 @@ import MdxRenderer from "@/components/MdxRenderer"
 import DocLayout from "@/components/doc/DocLayout"
 import WikiLayout from "@/components/wiki/WikiLayout"
 import type { Metadata } from "next"
-import { notFound, permanentRedirect, redirect, unstable_rethrow } from "next/navigation"
+import { notFound, redirect, unstable_rethrow } from "next/navigation"
 import { containedPath, isSafeSlug, jsonLdString } from "@/lib/security"
 import {
   getAllRemotePages,
@@ -22,7 +22,7 @@ import {
   type RemoteContent,
 } from "@/lib/github"
 import { HOW_DO_I, findHowDoIEntry, getHowDoIProjects, howDoITree } from "@/lib/howdoi"
-import { API_SEGMENT, apiRedirectFor, apiSourceSlugSet, getAllApiReferences, getProjectSidebarWithApi } from "@/lib/apiref"
+import { API_SEGMENT, getAllApiReferences, getProjectSidebarWithApi } from "@/lib/apiref"
 import { renderApiPage, apiPageMetadata } from "@/components/api/renderApi"
 
 const CONTENT_ROOT = path.join(process.cwd(), "content")
@@ -86,19 +86,13 @@ export async function generateStaticParams(): Promise<{ slug: string[] }[]> {
     }
   }
 
-  // API reference sections: the landing page and one page per group. Entry
-  // pages are rendered on first visit and then cached like the rest.
-  for (const ref of await getAllApiReferences()) {
-    params.push({ slug: [ref.project, API_SEGMENT] })
-    for (const g of ref.groups) params.push({ slug: [ref.project, API_SEGMENT, g.id] })
-  }
+  // API references, one table page per project that has one.
+  for (const ref of await getAllApiReferences()) params.push({ slug: [ref.project, API_SEGMENT] })
 
   // Also include root index
   params.push({ slug: ["index"] })
 
-  // Pages that moved into an API reference only redirect now.
-  const moved = await apiSourceSlugSet()
-  return params.filter((p) => !moved.has("/" + p.slug.join("/").toLowerCase()))
+  return params
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -170,7 +164,10 @@ export async function generateMetadata({
   const slugParts = (resolvedParams.slug ?? ["index"]).map((s) => s.toLowerCase())
   if (!isSafeSlug(slugParts)) return { title: SITE_NAME, robots: { index: false } }
 
-  if (slugParts[1] === API_SEGMENT) return (await apiPageMetadata(slugParts)) ?? { title: SITE_NAME }
+  if (slugParts[1] === API_SEGMENT && slugParts.length === 2) {
+    const meta = await apiPageMetadata(slugParts)
+    if (meta) return meta
+  }
 
   const filePath = resolveFilePath(slugParts)
   if (!filePath && slugParts[0] === HOW_DO_I) {
@@ -439,16 +436,11 @@ export default async function WikiPage({
     // Scanner noise (/.env, /../../etc/passwd, …): real 404, nothing rendered or cached.
     if (!isSafeSlug(slugParts)) notFound()
 
-    // API reference section of a project.
-    if (slugParts[1] === API_SEGMENT) {
+    // A project's API reference table.
+    if (slugParts[1] === API_SEGMENT && slugParts.length === 2) {
       const page = await renderApiPage(slugParts)
       if (page) return page
-      notFound()
     }
-
-    // A page whose file is now part of an API reference lives there instead.
-    const moved = await apiRedirectFor("/" + slugParts.filter((s) => s !== "index").join("/"))
-    if (moved) permanentRedirect(moved)
 
     const filePath = resolveFilePath(slugParts)
 

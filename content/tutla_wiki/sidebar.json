@@ -8,7 +8,7 @@
         "Can I document a project without copying its docs into this repo?": "Yes. Drop a github.txt file containing a GitHub folder URL into a content folder and the wiki will pull in that whole folder automatically.",
         "How do I make a page that only shows up in search and not in the sidebar?": "Create the Markdown file but leave it out of sidebar.json. It will still be routable, searchable and listed in the sitemap.",
         "Can I write a page without using GitHub?": "Yes. Press Write in the top bar or Edit on a page, sign in with your Tutla account, and send it. It goes in as a pull request for review.",
-        "How do I give my project an API reference?": "Add an api key to its sidebar.json pointing at a folder of Markdown files or a JSON file. It gets its own section at /<project>/api-reference with its own search."
+        "How do I give my project an API reference?": "Put an api.json or api.md file at the root of its docs, listing every function or command. It becomes one searchable table at /<project>/api-reference."
     },
     "Introduction": "/tutla_wiki/",
     "Getting started": "/tutla_wiki/getting-started",

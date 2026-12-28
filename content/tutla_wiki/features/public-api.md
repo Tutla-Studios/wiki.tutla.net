@@ -15,21 +15,36 @@ curl https://wiki.tutla.net/api/v1/projects
 # a page as Markdown
 curl https://wiki.tutla.net/api/v1/pages/tusk/install
 
-# look up one function in an API reference
-curl "https://wiki.tutla.net/api/v1/reference/ctml/find?name=buildUI"
+# look up one function in a project's API reference
+curl "https://wiki.tutla.net/api/v1/reference/tusk/find?name=send"
 ```
 
-The full list of endpoints, with their parameters and what they return, is in the [Tutla Wiki API reference](/tutla_wiki/api-reference). Opening `https://wiki.tutla.net/api/v1` also lists them.
+Opening `https://wiki.tutla.net/api/v1` lists every endpoint.
+
+## Endpoints
+
+| Endpoint | What it returns |
+|----------|-----------------|
+| `/api/v1/projects` | Every project, with its links and whether it has an API reference |
+| `/api/v1/projects/{project}` | One project: links, sidebar, FAQ and its API reference summary |
+| `/api/v1/projects/{project}/faq` | A project's FAQ |
+| `/api/v1/pages/{path}` | One page as Markdown with its frontmatter |
+| `/api/v1/search?q=&limit=` | The wiki's main search |
+| `/api/v1/reference` | Every [API reference](/tutla_wiki/features/api-reference) |
+| `/api/v1/reference/{project}` | A whole API reference with every entry |
+| `/api/v1/reference/{project}/search?q=&kind=&category=&limit=` | Search one API reference |
+| `/api/v1/reference/{project}/find?name=` | Entries with exactly this name, such as every overload of a method |
+| `/api/v1/reference/{project}/{entry}` | One entry, by its id |
 
 ## Using it from code
 
 ```js
 const res = await fetch("https://wiki.tutla.net/api/v1/reference/tusk/search?q=role")
 const { results } = await res.json()
-for (const r of results) console.log(r.name, "-", r.summary)
+for (const r of results) console.log(r.name, "-", r.description)
 ```
 
-Each search result has an `api` field with the address of the full entry, which carries its parameters, examples and Markdown.
+Every entry has its parameters, return value and example, a `url` to its row in the table, a `docs` link to where the docs explain it (when the reference gives one) and an `api` address of its own.
 
 ## Limits
 
