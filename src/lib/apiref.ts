@@ -831,9 +831,11 @@ async function buildApiReference(project: string): Promise<ApiReference | null> 
 
   // Order: the order the project's sidebar lists the old pages in, then by name.
   const order = await sidebarOrder(project)
+  const sourceOrder = new Map(groups.map((g, i) => [g, i]))
   const rank = (g: ApiGroup) => {
     const i = g.oldSlug ? order.indexOf(g.oldSlug.toLowerCase()) : -1
-    return i === -1 ? Number.MAX_SAFE_INTEGER : i
+    // Groups no sidebar lists (such as those in a JSON file) keep their file order.
+    return i === -1 ? order.length + sourceOrder.get(g)! : i
   }
   // Groups without a section first, then each section in turn.
   groups.sort(
