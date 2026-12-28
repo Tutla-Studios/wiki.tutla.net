@@ -3,7 +3,7 @@ import path from "path"
 import matter from "gray-matter"
 import { getAllRemotePages, loadRemoteContent, remoteTitle } from "@/lib/github"
 import { getHowDoIEntries } from "@/lib/howdoi"
-import { getAllApiReferences } from "@/lib/apiref"
+import { apiSourceSlugSet, getAllApiReferences } from "@/lib/apiref"
 
 export const revalidate = 3600
 
@@ -65,9 +65,14 @@ export async function GET() {
     title: e.question,
     summary: e.answer,
   }))
+  const moved = await apiSourceSlugSet()
   const refs = await getAllApiReferences()
-  const api: Page[] = refs.map((r) => ({ slug: r.url.replace(/^\//, ""), title: r.title, summary: r.description }))
+  const api: Page[] = refs.flatMap((r) => [
+    { slug: r.url.replace(/^\//, ""), title: r.title, summary: r.description },
+    ...r.groups.map((g) => ({ slug: g.url.replace(/^\//, ""), title: `${g.name} (${r.title})`, summary: g.summary })),
+  ])
   const pages = [...local, ...remote, ...howDoI]
+    .filter((p) => !moved.has("/" + p.slug.toLowerCase()))
     .concat(api)
     .sort((a, b) => a.slug.localeCompare(b.slug))
 

@@ -30,8 +30,6 @@ interface DocLayoutProps {
   /** Title shown at the top of the sidebar, when it differs from the page title. */
   sidebarTitle?: string
   sidebarHref?: string
-  /** Wider content and no table of contents, for pages built around a table. */
-  wide?: boolean
   children: ReactNode
 }
 
@@ -61,7 +59,6 @@ export default function DocLayout({
   toolbar,
   sidebarTitle,
   sidebarHref,
-  wide,
   children,
 }: DocLayoutProps) {
   const { prev, next } = getPrevNext(docsTree, currentSlug)
@@ -80,7 +77,7 @@ export default function DocLayout({
 
         {/* Content */}
         <main className="min-w-0 flex-1 px-5 py-8 sm:px-8 lg:px-14">
-          <div className={`mx-auto ${wide ? "max-w-[64rem]" : "max-w-[46rem]"} animate-fade-up`}>
+          <div className="mx-auto max-w-[46rem] animate-fade-up">
             {breadcrumbs.length > 0 && (
               <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-muted">
                 {breadcrumbs.map((crumb, i) => {
@@ -191,9 +188,9 @@ export default function DocLayout({
         </main>
 
         {/* Right TOC */}
-        {!wide && <aside className="scroll-quiet sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 overflow-y-auto px-4 py-8 xl:block">
+        <aside className="scroll-quiet sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 overflow-y-auto px-4 py-8 xl:block">
           <DocToc headings={headings} />
-        </aside>}
+        </aside>
       </div>
     </div>
   )

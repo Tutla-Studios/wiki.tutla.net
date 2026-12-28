@@ -5,7 +5,7 @@ import path from "path"
 import matter from "gray-matter"
 import { getAllRemotePages, loadRemoteContent, remoteTitle } from "./github"
 import { getHowDoIEntries } from "./howdoi"
-import { getAllApiReferences } from "./apiref"
+import { apiSourceSlugSet, getAllApiReferences } from "./apiref"
 
 const CONTENT_ROOT = path.join(process.cwd(), "content")
 
@@ -69,9 +69,11 @@ export async function makeSearchIndex() {
     title: r.title,
     summary: r.description,
     path: r.url,
-    content: `${r.title} ${r.name} API reference ${r.categories.join(", ")}`,
+    content: `${r.title} ${r.name} API reference ${r.groups.map((g) => g.name).join(", ")}`,
   }))
-  return [...api, ...local, ...remote, ...howDoI]
+  const moved = await apiSourceSlugSet()
+  const keep = (d: { path: string }) => !moved.has(d.path.replace(/\/+$/, "").toLowerCase())
+  return [...api, ...local.filter(keep), ...remote.filter(keep), ...howDoI]
 }
 
 // ─── Querying ────────────────────────────────────────────────────────────────

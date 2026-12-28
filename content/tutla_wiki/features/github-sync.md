@@ -81,7 +81,7 @@ This lets a project keep its whole documentation in its own repository. Tums doe
 
 ## API reference from the repository
 
-An `api.json` or `api.md` file in the synced folder, or the file a synced `sidebar.json` names under its `api` key, becomes the project's API reference: one searchable table of names at `/<project>/api-reference`. Every other page in the folder stays an ordinary page. See [API reference](/tutla_wiki/features/api-reference).
+A synced `sidebar.json` can also hold an `api` key that points at files in the same folder, such as `"api": "reference/"`. Those files then become the project's API reference at `/<project>/api-reference`, with its own search, instead of ordinary pages. See [API reference](/tutla_wiki/features/api-reference).
 
 ## Combining with local pages
 
