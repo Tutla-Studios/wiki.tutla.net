@@ -6,6 +6,7 @@ import { Menu, X } from "lucide-react"
 import WikiSidebar from "./WikiSidebar"
 import WikiToc from "./WikiToc"
 import WikiSearch from "./WikiSearch"
+import LegalLinks from "@/components/LegalLinks"
 
 interface WikiLayoutProps {
   title: string
@@ -150,6 +151,7 @@ export default function WikiLayout({
               >
                 {children}
               </article>
+              <LegalLinks className="mt-10 text-xs" />
             </div>
           </div>
         </main>

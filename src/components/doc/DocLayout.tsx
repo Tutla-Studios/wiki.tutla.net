@@ -6,6 +6,7 @@ import { getPrevNext } from "@/lib/nav"
 import DocSidebar from "./DocSidebar"
 import DocToc from "./DocToc"
 import DocNavbar from "./DocNavbar"
+import LegalLinks from "@/components/LegalLinks"
 
 interface DocLayoutProps {
   title: string
@@ -129,6 +130,7 @@ export default function DocLayout({
                 <Pencil size={14} /> Edit this page on GitHub
               </a>
             </div>
+            <LegalLinks className="mt-6 text-xs" />
           </div>
         </main>
 

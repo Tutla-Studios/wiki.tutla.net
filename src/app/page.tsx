@@ -1,5 +1,6 @@
 import { BookOpen, Boxes, Terminal, Puzzle, Github, ArrowUpRight } from "lucide-react";
 import Search from "@/components/Search";
+import LegalLinks from "@/components/LegalLinks";
 
 export default function Home() {
   return (
@@ -66,6 +67,7 @@ export default function Home() {
           <div className="flex items-center gap-4">
             <a href="https://tutla.net" className="hover:text-[#8b949e] transition-colors no-underline">tutla.net</a>
             <a href="https://github.com/tutlamc" className="hover:text-[#8b949e] transition-colors no-underline">GitHub</a>
+            <LegalLinks />
           </div>
         </div>
       </footer>
