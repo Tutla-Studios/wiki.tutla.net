@@ -6,7 +6,9 @@
         "Where do I put images?": "Put them in public/content/<project>/ and reference them as /content/<project>/<file> in your Markdown.",
         "Why does my page crash the build with a strange error?": "Local pages are compiled as MDX, so a bare curly brace or less-than sign in normal text can break them. Wrap code in backticks or escape the character with a backslash.",
         "Can I document a project without copying its docs into this repo?": "Yes. Drop a github.txt file containing a GitHub folder URL into a content folder and the wiki will pull in that whole folder automatically.",
-        "How do I make a page that only shows up in search and not in the sidebar?": "Create the Markdown file but leave it out of sidebar.json. It will still be routable, searchable and listed in the sitemap."
+        "How do I make a page that only shows up in search and not in the sidebar?": "Create the Markdown file but leave it out of sidebar.json. It will still be routable, searchable and listed in the sitemap.",
+        "Can I write a page without using GitHub?": "Yes. Press Write in the top bar or Edit on a page, sign in with your Tutla account, and send it. It goes in as a pull request for review.",
+        "How do I give my project an API reference?": "Add an api key to its sidebar.json pointing at a folder of Markdown files or a JSON file. It gets its own section at /<project>/api-reference with its own search."
     },
     "Introduction": "/tutla_wiki/",
     "Getting started": "/tutla_wiki/getting-started",
@@ -21,8 +23,11 @@
         "Sidebar and FAQ": "/tutla_wiki/features/sidebar",
         "How do I pages": "/tutla_wiki/features/how-do-i",
         "GitHub sync": "/tutla_wiki/features/github-sync",
+        "API reference": "/tutla_wiki/features/api-reference",
+        "Public API": "/tutla_wiki/features/public-api",
         "Search": "/tutla_wiki/features/search",
-        "SEO and indexing": "/tutla_wiki/features/seo"
+        "SEO and indexing": "/tutla_wiki/features/seo",
+        "Writing from the wiki": "/tutla_wiki/features/posting"
     },
     "Deployment and security": "/tutla_wiki/deployment",
     "Contributing": "/tutla_wiki/contributing"

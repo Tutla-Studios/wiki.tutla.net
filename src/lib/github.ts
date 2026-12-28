@@ -265,6 +265,11 @@ function fetchRaw(mount: GithubMount, repoPath: string): Promise<string | null> 
   return p
 }
 
+/** Raw text of any file in a mount, cached like page content. */
+export function fetchMountFile(mount: GithubMount, repoPath: string): Promise<string | null> {
+  return fetchRaw(mount, repoPath)
+}
+
 // GitHub edit link for the source file (non-collaborators are prompted to fork).
 // "HEAD" is not a valid edit ref, so fall back to the read-only blob view.
 export function githubBlobUrl(page: RemotePage): string {
@@ -399,6 +404,27 @@ function resolveSidebarValue(mount: GithubMount, value: string): string {
 }
 
 const sidebarCache = cacheMap<Promise<SidebarConfig | null>>()
+const sidebarRawCache = cacheMap<Promise<Record<string, unknown> | null>>()
+
+/** The synced sidebar.json as plain JSON, for keys the page tree ignores (such as "api"). */
+export function getMountSidebarRaw(mount: GithubMount): Promise<Record<string, unknown> | null> {
+  expireCaches()
+  let p = sidebarRawCache.get(mount.prefix)
+  if (!p) {
+    p = (async () => {
+      const tree = await getMountTree(mount)
+      const base = mount.subpath ? mount.subpath + "/" : ""
+      const entry = tree.find((e) => e.type === "blob" && e.path.toLowerCase() === base.toLowerCase() + "sidebar.json")
+      if (!entry) return null
+      const text = await fetchRaw(mount, entry.path)
+      if (text === null) return null
+      const raw = JSON.parse(text)
+      return raw && typeof raw === "object" && !Array.isArray(raw) ? (raw as Record<string, unknown>) : null
+    })().catch(() => null)
+    sidebarRawCache.set(mount.prefix, p)
+  }
+  return p
+}
 
 export function getMountSidebar(mount: GithubMount): Promise<SidebarConfig | null> {
   expireCaches()

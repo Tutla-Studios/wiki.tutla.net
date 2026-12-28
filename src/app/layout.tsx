@@ -3,12 +3,12 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
-  variable: "--font-geist-sans",
+  variable: "--font-sans",
   subsets: ["latin"],
 });
 
 const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+  variable: "--font-mono",
   subsets: ["latin"],
 });
 
@@ -55,12 +55,18 @@ export const metadata: Metadata = {
   },
 };
 
+// Applies the saved reading theme and text size before the first paint, so a
+// light-theme reader never sees a dark flash. Values are checked against a
+// fixed list, so nothing from localStorage reaches the DOM unvetted.
+const READING_SCRIPT = `(function(){try{var d=document.documentElement,t=localStorage.getItem("wiki-theme"),s=localStorage.getItem("wiki-text");if(t==="dark"||t==="dim"||t==="light")d.dataset.theme=t;else if(window.matchMedia&&matchMedia("(prefers-color-scheme: light)").matches)d.dataset.theme="light";if(s==="small"||s==="large")d.dataset.text=s}catch(e){}})()`
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body>
-        {children}
-      </body>
+    <html lang="en" data-theme="dark" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: READING_SCRIPT }} />
+      </head>
+      <body className="font-sans antialiased">{children}</body>
     </html>
   )
 }

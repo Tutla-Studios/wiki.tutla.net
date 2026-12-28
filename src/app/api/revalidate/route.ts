@@ -1,5 +1,6 @@
 import { revalidatePath } from "next/cache"
 import { clearGithubCache } from "@/lib/github"
+import { clearApiCache } from "@/lib/apiref"
 import { clientIp, rateLimit, safeEqual, tooManyRequests, verifyGithubSignature } from "@/lib/security"
 
 // Refresh GitHub-synced content immediately instead of waiting for the
@@ -48,6 +49,7 @@ export async function POST(req: Request) {
   if (!ok) return unauthorized()
 
   clearGithubCache()
+  clearApiCache()
   revalidatePath("/", "layout") // every page, plus their cached GitHub fetches
   return Response.json({ ok: true, revalidated: Date.now() })
 }

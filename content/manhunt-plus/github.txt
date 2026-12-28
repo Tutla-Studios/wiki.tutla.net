@@ -1,0 +1,3 @@
+# Manhunt+ docs live in the manhunt-plus repository (docs/ folder) and are synced from GitHub.
+# See /tutla_wiki/features/github-sync
+https://github.com/Tutla-Studios/manhunt-plus/tree/master/docs

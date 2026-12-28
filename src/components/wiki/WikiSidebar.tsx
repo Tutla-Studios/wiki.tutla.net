@@ -32,17 +32,17 @@ const SECTIONS: SidebarSection[] = [
 
 export default function WikiSidebar() {
   return (
-    <div className="text-[13px] text-[#c9d1d9]">
+    <div className="text-[13px] text-fg">
       <Link href="/" className="mb-4 block no-underline">
-        <span className="font-serif text-xl text-[#f0f6fc]">Tutla Wiki</span>
-        <span className="mt-0.5 block text-[11px] italic text-[#8b949e]">
+        <span className="font-serif text-xl text-fg-strong">Tutla Wiki</span>
+        <span className="mt-0.5 block text-[11px] italic text-muted">
           the tutla knowledge base
         </span>
       </Link>
 
       {SECTIONS.map((section) => (
         <div key={section.heading} className="mb-4">
-          <div className="mb-1 border-b border-[#21262d] pb-0.5 text-[12px] font-normal text-[#8b949e]">
+          <div className="mb-1 border-b border-line pb-0.5 text-[12px] font-normal text-muted">
             {section.heading}
           </div>
           <ul className="space-y-1">
@@ -53,12 +53,12 @@ export default function WikiSidebar() {
                     href={link.href}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[#79c0ff] no-underline hover:underline"
+                    className="text-accent-soft no-underline hover:underline"
                   >
                     {link.label}
                   </a>
                 ) : (
-                  <Link href={link.href} className="text-[#79c0ff] no-underline hover:underline">
+                  <Link href={link.href} className="text-accent-soft no-underline hover:underline">
                     {link.label}
                   </Link>
                 )}

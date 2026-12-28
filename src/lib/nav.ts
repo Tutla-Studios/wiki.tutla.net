@@ -70,3 +70,25 @@ export function slugifyHeading(text: string): string {
     .replace(/[^\w\s-]/g, "")
     .replace(/\s+/g, "-")
 }
+
+/**
+ * The exact ids rehype-slug gives headings (it uses github-slugger): lower
+ * case, punctuation dropped, spaces to dashes, and "-1", "-2" for repeats in
+ * the same document. Call the returned function once per heading, in order.
+ */
+export function createSlugger() {
+  const seen = new Map<string, number>()
+  return (text: string) => {
+    const base = text
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, "")
+      .replace(/ /g, "-")
+    const n = seen.get(base)
+    if (n === undefined) {
+      seen.set(base, 0)
+      return base
+    }
+    seen.set(base, n + 1)
+    return `${base}-${n + 1}`
+  }
+}

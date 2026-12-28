@@ -2,7 +2,8 @@
 
 import { useState } from "react"
 import Link from "next/link"
-import { Menu, X, Github, Globe, BookOpen } from "lucide-react"
+import { Menu, X, Github, Globe, BookOpen, PenLine } from "lucide-react"
+import ReadingSettings from "@/components/ui/ReadingSettings"
 import Search from "@/components/Search"
 import DocSidebar from "./DocSidebar"
 import { DocNode, SidebarLinks } from "@/lib/docs"
@@ -12,6 +13,7 @@ interface DocNavbarProps {
   docsTree?: DocNode[] | null
   currentSlug: string
   links?: SidebarLinks
+  sidebarHref?: string
 }
 
 function ModrinthIcon({ size = 17 }: { size?: number }) {
@@ -23,18 +25,18 @@ function ModrinthIcon({ size = 17 }: { size?: number }) {
 }
 
 const ICON_LINK_CLASS =
-  "grid h-8 w-8 place-items-center rounded-md text-[#8b949e] transition-colors hover:bg-[#161b22] hover:text-[#c9d1d9]"
+  "grid h-8 w-8 place-items-center rounded-md text-muted transition-colors hover:bg-surface hover:text-fg"
 
-export default function DocNavbar({ title, docsTree, currentSlug, links }: DocNavbarProps) {
+export default function DocNavbar({ title, docsTree, currentSlug, links, sidebarHref }: DocNavbarProps) {
   const [open, setOpen] = useState(false)
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-[#21262d] bg-[#0d1117]/80 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-line bg-canvas/80 backdrop-blur">
         <div className="flex h-14 items-center gap-4 px-4 lg:px-6">
           <button
             type="button"
-            className="p-1 text-[#c9d1d9] lg:hidden"
+            className="p-1 text-fg lg:hidden"
             onClick={() => setOpen(true)}
             aria-label="Open navigation"
           >
@@ -43,9 +45,9 @@ export default function DocNavbar({ title, docsTree, currentSlug, links }: DocNa
 
           <Link
             href="/"
-            className="flex items-center gap-2 font-semibold tracking-tight text-[#f0f6fc] no-underline"
+            className="flex items-center gap-2 font-semibold tracking-tight text-fg-strong no-underline"
           >
-            <BookOpen size={18} className="text-[#388bfd]" />
+            <BookOpen size={18} className="text-accent" />
             <span className="hidden sm:inline">Tutla Wiki</span>
           </Link>
 
@@ -54,6 +56,10 @@ export default function DocNavbar({ title, docsTree, currentSlug, links }: DocNa
           </div>
 
           <nav className="ml-auto flex items-center gap-1 md:ml-0">
+            <Link href="/write" className={ICON_LINK_CLASS} aria-label="Write a page" title="Write a page">
+              <PenLine size={17} />
+            </Link>
+            <ReadingSettings />
             {links?.website && (
               <a
                 href={links.website}
@@ -94,7 +100,7 @@ export default function DocNavbar({ title, docsTree, currentSlug, links }: DocNa
         </div>
 
         {/* mobile search row */}
-        <div className="border-t border-[#21262d] px-4 py-2 md:hidden">
+        <div className="border-t border-line px-4 py-2 md:hidden">
           <Search />
         </div>
       </header>
@@ -103,19 +109,19 @@ export default function DocNavbar({ title, docsTree, currentSlug, links }: DocNa
       {open && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="absolute inset-0 bg-black/70"
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
             onClick={() => setOpen(false)}
           />
-          <div className="relative z-10 h-full w-72 overflow-y-auto border-r border-[#21262d] bg-[#0d1117] p-4">
+          <div className="scroll-quiet relative z-10 h-full w-80 max-w-[85vw] animate-fade-up overflow-y-auto border-r border-line bg-canvas p-4">
             <button
               type="button"
-              className="mb-2 ml-auto flex p-1 text-[#c9d1d9]"
+              className="mb-2 ml-auto flex p-1 text-fg"
               onClick={() => setOpen(false)}
               aria-label="Close navigation"
             >
               <X size={20} />
             </button>
-            <DocSidebar title={title} docsTree={docsTree} currentSlug={currentSlug} />
+            <DocSidebar title={title} docsTree={docsTree} currentSlug={currentSlug} href={sidebarHref} onNavigate={() => setOpen(false)} />
           </div>
         </div>
       )}

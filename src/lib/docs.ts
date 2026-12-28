@@ -50,7 +50,7 @@ export function readDocsDir(dirPath = CONTENT_ROOT): DocNode[] {
 
 // Reserved sidebar.json keys that configure the docs chrome rather than
 // contributing a page to the navigation tree.
-const RESERVED_KEYS = new Set(["github", "modrinth", "website", "faq"])
+const RESERVED_KEYS = new Set(["github", "modrinth", "website", "faq", "api"])
 
 export interface SidebarLinks {
   github?: string
@@ -62,6 +62,8 @@ export interface SidebarConfig {
   links: SidebarLinks
   faq: Record<string, string> | null
   tree: DocNode[]
+  /** The raw "api" value, read by lib/apiref.ts. */
+  api?: unknown
 }
 
 // Read and interpret a project's sidebar.json, splitting the reserved
@@ -120,7 +122,7 @@ export function parseSidebarConfig(
     tree.push({ name: "FAQ", path: `/${project}/faq`, isDir: false })
   }
 
-  return { links, faq, tree }
+  return { links, faq, tree, ...(raw.api !== undefined ? { api: raw.api } : {}) }
 }
 
 export function generateDocsUsingContents(

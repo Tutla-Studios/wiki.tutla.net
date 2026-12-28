@@ -1,21 +1,25 @@
-"use client"
+import { AlertTriangle, Info, OctagonAlert } from "lucide-react"
 
+// Callout box for the !((title)[text]) syntax. A title starting with
+// "warning" or "important" picks the colour; anything else is a note.
 export default function Notif({ title, children }: { title: string; children: React.ReactNode }) {
-  const ntitle = title.split(" ")[0]
-
-  let styles = "border-gray-800/20 bg-gray-800"
-  if (ntitle.includes("warning")){
-    styles = "border-yellow-500 bg-yellow-500/20"
-  } else if (ntitle.includes("important")) {
-    styles = "border-red-500 bg-red-500/20"
-  }
-
-  title = title.replace("warning", "").replace("important", "")
+  const kind = title.split(" ")[0]
+  const tone = kind.includes("warning") ? "warn" : kind.includes("important") ? "danger" : "accent"
+  const label = title.replace("warning", "").replace("important", "").trim()
+  const Icon = tone === "warn" ? AlertTriangle : tone === "danger" ? OctagonAlert : Info
+  const styles = {
+    warn: "border-warn/50 bg-warn/10 [&_.notif-icon]:text-warn",
+    danger: "border-danger/50 bg-danger/10 [&_.notif-icon]:text-danger",
+    accent: "border-accent/40 bg-accent/[0.07] [&_.notif-icon]:text-accent",
+  }[tone]
 
   return (
-    <div className={`border-l-4 p-1 pl-4 rounded w-full ${styles}`}>
-      <h3 className="font-bold mb-0">{title}</h3>
-      <span>{children}</span>
+    <div className={`not-prose my-5 flex gap-3 rounded-lg border px-4 py-3 text-[0.95em] leading-relaxed text-fg ${styles}`}>
+      <Icon size={18} className="notif-icon mt-0.5 shrink-0" aria-hidden="true" />
+      <div className="min-w-0">
+        {label && <p className="mb-1 font-semibold text-fg-strong">{label}</p>}
+        <div className="[&_p]:m-0">{children}</div>
+      </div>
     </div>
   )
 }

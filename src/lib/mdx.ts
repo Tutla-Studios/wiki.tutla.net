@@ -4,21 +4,38 @@ import remarkDeflist from "remark-deflist"
 import rehypePrettyCode from "rehype-pretty-code"
 import rehypeSlug from "rehype-slug"
 import { visit } from "unist-util-visit"
-import type { Root, Heading, Text } from "mdast"
+import type { Root, Heading } from "mdast"
+import type { PluggableList } from "unified"
+import { createSlugger } from "./nav"
 
-export async function getMdxSource(content: string, format: "mdx" | "md" = "mdx") {
-  const headings: { text: string; level: number }[] = []
-  
+export interface PageHeading {
+  text: string
+  level: number
+  /** The id rehype-slug gives the heading, so "On this page" links always land. */
+  id?: string
+}
+
+// Plain text of a heading, inline code included (rehype-slug counts it too).
+function headingPlainText(node: { type: string; value?: string; children?: unknown[] }): string {
+  if (node.type === "text" || node.type === "inlineCode") return node.value ?? ""
+  return (node.children ?? []).map((c) => headingPlainText(c as typeof node)).join("")
+}
+
+export async function getMdxSource(
+  content: string,
+  format: "mdx" | "md" = "mdx",
+  options: { rehypePlugins?: PluggableList } = {}
+) {
+  const headings: PageHeading[] = []
+
   const remarkCollectHeadings = () => (tree: Root) => {
+    const slug = createSlugger()
     visit(tree, "heading", (node: Heading) => {
       try {
-        const text = node.children
-          .filter((child): child is Text => child.type === "text")
-          .map((child) => child.value)
-          .join("")
-        
-        if (text.trim()) {
-          headings.push({ text, level: node.depth })
+        const text = headingPlainText(node as never).trim()
+        const id = slug(text)
+        if (text) {
+          headings.push({ text, level: node.depth, id })
         }
       } catch (error) {
         console.error("Error processing heading:", error)
@@ -64,7 +81,12 @@ export async function getMdxSource(content: string, format: "mdx" | "md" = "mdx"
       mdxOptions: {
         format,
         remarkPlugins: [remarkGfm, remarkDeflist, remarkCollectHeadings, remarkNotifSyntax],
-        rehypePlugins: [rehypeSlug, [rehypePrettyCode, { theme: "github-dark" }]],
+        rehypePlugins: [
+          rehypeSlug,
+          // Two themes; globals.css shows the one that matches the reading theme.
+          [rehypePrettyCode, { theme: { dark: "github-dark-dimmed", light: "github-light" }, keepBackground: false }],
+          ...(options.rehypePlugins ?? []),
+        ],
       },
     })
     

@@ -8,7 +8,7 @@ import MdxRenderer from "@/components/MdxRenderer"
 import DocLayout from "@/components/doc/DocLayout"
 import WikiLayout from "@/components/wiki/WikiLayout"
 import type { Metadata } from "next"
-import { notFound, redirect, unstable_rethrow } from "next/navigation"
+import { notFound, permanentRedirect, redirect, unstable_rethrow } from "next/navigation"
 import { containedPath, isSafeSlug, jsonLdString } from "@/lib/security"
 import {
   getAllRemotePages,
@@ -22,6 +22,8 @@ import {
   type RemoteContent,
 } from "@/lib/github"
 import { HOW_DO_I, findHowDoIEntry, getHowDoIProjects, howDoITree } from "@/lib/howdoi"
+import { API_SEGMENT, apiRedirectFor, apiSourceSlugSet, getAllApiReferences, getProjectSidebarWithApi } from "@/lib/apiref"
+import { renderApiPage, apiPageMetadata } from "@/components/api/renderApi"
 
 const CONTENT_ROOT = path.join(process.cwd(), "content")
 const SITE_URL = "https://wiki.tutla.net"
@@ -84,10 +86,19 @@ export async function generateStaticParams(): Promise<{ slug: string[] }[]> {
     }
   }
 
+  // API reference sections: the landing page and one page per group. Entry
+  // pages are rendered on first visit and then cached like the rest.
+  for (const ref of await getAllApiReferences()) {
+    params.push({ slug: [ref.project, API_SEGMENT] })
+    for (const g of ref.groups) params.push({ slug: [ref.project, API_SEGMENT, g.id] })
+  }
+
   // Also include root index
   params.push({ slug: ["index"] })
 
-  return params
+  // Pages that moved into an API reference only redirect now.
+  const moved = await apiSourceSlugSet()
+  return params.filter((p) => !moved.has("/" + p.slug.join("/").toLowerCase()))
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -158,6 +169,8 @@ export async function generateMetadata({
   const resolvedParams = await params
   const slugParts = (resolvedParams.slug ?? ["index"]).map((s) => s.toLowerCase())
   if (!isSafeSlug(slugParts)) return { title: SITE_NAME, robots: { index: false } }
+
+  if (slugParts[1] === API_SEGMENT) return (await apiPageMetadata(slugParts)) ?? { title: SITE_NAME }
 
   const filePath = resolveFilePath(slugParts)
   if (!filePath && slugParts[0] === HOW_DO_I) {
@@ -281,7 +294,7 @@ async function renderRemote(remote: RemotePage, rc: RemoteContent, slugParts: st
     rendered = await getMdxSource(fence + "\n" + rc.content + "\n" + fence, "md")
   }
 
-  const sidebarConfig = await getProjectSidebar(project)
+  const sidebarConfig = await getProjectSidebarWithApi(project)
   const docsTree = sidebarConfig
     ? sidebarConfig.tree
     : await appendRemoteTrees(readDocsDir(path.join(CONTENT_ROOT, project)), project)
@@ -301,6 +314,7 @@ async function renderRemote(remote: RemotePage, rc: RemoteContent, slugParts: st
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(jsonLd) }} />
       <DocLayout
         title={title}
+        summary={rc.data.summary ? String(rc.data.summary) : undefined}
         docsTree={docsTree}
         currentSlug={remote.slug}
         headings={rendered.headings}
@@ -425,11 +439,22 @@ export default async function WikiPage({
     // Scanner noise (/.env, /../../etc/passwd, …): real 404, nothing rendered or cached.
     if (!isSafeSlug(slugParts)) notFound()
 
+    // API reference section of a project.
+    if (slugParts[1] === API_SEGMENT) {
+      const page = await renderApiPage(slugParts)
+      if (page) return page
+      notFound()
+    }
+
+    // A page whose file is now part of an API reference lives there instead.
+    const moved = await apiRedirectFor("/" + slugParts.filter((s) => s !== "index").join("/"))
+    if (moved) permanentRedirect(moved)
+
     const filePath = resolveFilePath(slugParts)
 
     // Generated FAQ page — no markdown file backs this route.
     if (!filePath && slugParts.length === 2 && slugParts[1] === "faq") {
-      const config = await getProjectSidebar(slugParts[0])
+      const config = await getProjectSidebarWithApi(slugParts[0])
       if (config?.faq) {
         const project = slugParts[0]
         const faqHeadings = Object.keys(config.faq).map((q) => ({ text: q, level: 2 }))
@@ -482,7 +507,7 @@ export default async function WikiPage({
     let docsTree = null
     let links = undefined
     if (slugParts[0]) {
-      const sidebarConfig = await getProjectSidebar(slugParts[0])
+      const sidebarConfig = await getProjectSidebarWithApi(slugParts[0])
       if (sidebarConfig) {
         docsTree = sidebarConfig.tree
         links = sidebarConfig.links
@@ -496,6 +521,8 @@ export default async function WikiPage({
     const currentSlug = normalizeToSlug(filePath)
     const breadcrumbs = slugParts.filter((s) => s !== "index")
     const editUrl = `https://github.com/Tutla-Studios/wiki.tutla.net/edit/main/${editPath}`
+    // Pages kept in this repository can also be edited in the wiki's own editor.
+    const writeUrl = `/write?path=${encodeURIComponent(editPath.replace(/^content\//, "").replace(/\.md$/, ""))}`
     const created = data.created ? String(data.created) : undefined
     const updated = data.updated ? String(data.updated) : undefined
 
@@ -527,10 +554,12 @@ export default async function WikiPage({
         {isDoc ? (
           <DocLayout
             title={String(data.title)}
+            summary={data.summary ? String(data.summary) : undefined}
             docsTree={docsTree}
             currentSlug={currentSlug}
             headings={headings}
             editUrl={editUrl}
+            writeUrl={writeUrl}
             created={created}
             updated={updated}
             breadcrumbs={breadcrumbs}
@@ -544,6 +573,7 @@ export default async function WikiPage({
             summary={data.summary ? String(data.summary) : undefined}
             headings={headings}
             editUrl={editUrl}
+            writeUrl={writeUrl}
             created={created}
             updated={updated}
             image={firstImage}

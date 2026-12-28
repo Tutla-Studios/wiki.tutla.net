@@ -4,12 +4,12 @@ import { useState } from "react"
 import { slugifyHeading } from "@/lib/nav"
 
 interface WikiTocProps {
-  headings: { text: string; level: number }[]
+  headings: { text: string; level: number; id?: string }[]
 }
 
 // Build Wikipedia-style hierarchical section numbers (1, 1.1, 2, …) from the
 // heading levels, treating the shallowest present heading level as the top.
-function numberHeadings(headings: { text: string; level: number }[]) {
+function numberHeadings(headings: { text: string; level: number; id?: string }[]) {
   const minLevel = Math.min(...headings.map((h) => h.level))
   const counters: number[] = []
   return headings.map((h) => {
@@ -31,15 +31,15 @@ export default function WikiToc({ headings }: WikiTocProps) {
 
   return (
     <nav
-      className="mb-4 inline-block min-w-[15rem] max-w-full border border-[#30363d] bg-[#161b22] p-3 text-sm"
+      className="mb-4 inline-block min-w-[15rem] max-w-full border border-line-strong bg-surface p-3 text-sm"
       aria-label="Contents"
     >
       <div className="mb-1 flex items-center gap-2">
-        <span className="font-bold text-[#f0f6fc]">Contents</span>
+        <span className="font-bold text-fg-strong">Contents</span>
         <button
           type="button"
           onClick={() => setHidden((h) => !h)}
-          className="text-xs text-[#79c0ff] hover:underline"
+          className="text-xs text-accent-soft hover:underline"
         >
           [{hidden ? "show" : "hide"}]
         </button>
@@ -49,10 +49,10 @@ export default function WikiToc({ headings }: WikiTocProps) {
           {numbered.map((h, i) => (
             <li key={i} style={{ paddingLeft: `${h.depth * 1.25}rem` }}>
               <a
-                href={`#${slugifyHeading(h.text)}`}
-                className="flex gap-2 text-[#79c0ff] no-underline hover:underline"
+                href={`#${h.id ?? slugifyHeading(h.text)}`}
+                className="flex gap-2 text-accent-soft no-underline hover:underline"
               >
-                <span className="text-[#8b949e]">{h.number}</span>
+                <span className="text-muted">{h.number}</span>
                 <span>{h.text}</span>
               </a>
             </li>

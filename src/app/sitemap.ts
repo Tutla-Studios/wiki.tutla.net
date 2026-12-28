@@ -7,6 +7,7 @@ import matter from "gray-matter"
 import type { MetadataRoute } from "next"
 import { getAllRemotePages } from "@/lib/github"
 import { HOW_DO_I, getHowDoIEntries } from "@/lib/howdoi"
+import { apiSourceSlugSet, getAllApiReferences } from "@/lib/apiref"
 
 const CONTENT_ROOT = path.join(process.cwd(), "content")
 const SITE_URL = process.env.NEXT_PUBLIC_BASE_URL || "https://wiki.tutla.net"
@@ -84,8 +85,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entries.push({ url: `${SITE_URL}/${HOW_DO_I}`, changeFrequency: "weekly", priority: 0.7 })
     for (const e of howDoI) entries.push({ url: `${SITE_URL}${e.url}`, changeFrequency: "weekly", priority: 0.5 })
   }
-  entries.unshift({ url: SITE_URL, changeFrequency: "daily", priority: 1.0 })
-  return entries
+  // API references, and none of the pages that moved into them (those redirect).
+  const moved = await apiSourceSlugSet()
+  const kept = entries.filter((e) => !moved.has(e.url.slice(SITE_URL.length).replace(/\/+$/, "").toLowerCase()))
+  for (const ref of await getAllApiReferences()) {
+    kept.push({ url: `${SITE_URL}${ref.url}`, changeFrequency: "weekly", priority: 0.7 })
+    for (const g of ref.groups) {
+      kept.push({ url: `${SITE_URL}${g.url}`, changeFrequency: "weekly", priority: 0.5 })
+      for (const it of g.items) if (!it.fromTable) kept.push({ url: `${SITE_URL}${it.url}`, changeFrequency: "monthly", priority: 0.3 })
+    }
+  }
+  kept.unshift({ url: SITE_URL, changeFrequency: "daily", priority: 1.0 })
+  return kept
 }
 
 export const revalidate = 3600

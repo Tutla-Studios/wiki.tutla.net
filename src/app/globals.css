@@ -2,7 +2,255 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ─── Reading themes ──────────────────────────────────────────────────────────
+   Set on <html data-theme="…"> by the theme script in layout.tsx and the
+   reading settings menu. Dark is the default; it is softer than pure black,
+   with lower-contrast borders so long pages are easier on the eyes. */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --c-canvas: 15 18 22;
+  --c-surface: 22 26 32;
+  --c-raised: 29 34 41;
+  --c-line: 37 43 51;
+  --c-line-strong: 52 60 71;
+  --c-fg: 196 203 212;
+  --c-fg-strong: 233 237 242;
+  --c-muted: 139 149 163;
+  --c-faint: 92 102 116;
+  --c-accent: 99 160 246;
+  --c-accent-soft: 146 188 248;
+  --c-warn: 230 160 80;
+  --c-ok: 98 196 132;
+  --c-danger: 240 110 110;
+}
+
+[data-theme="dim"] {
+  color-scheme: dark;
+  --c-canvas: 30 33 39;
+  --c-surface: 37 41 49;
+  --c-raised: 45 50 59;
+  --c-line: 52 58 68;
+  --c-line-strong: 66 73 85;
+  --c-fg: 208 214 221;
+  --c-fg-strong: 238 241 245;
+  --c-muted: 156 164 176;
+  --c-faint: 110 118 131;
+  --c-accent: 128 170 240;
+  --c-accent-soft: 168 196 245;
+  --c-warn: 232 172 100;
+  --c-ok: 120 200 145;
+  --c-danger: 240 128 128;
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --c-canvas: 250 248 244;
+  --c-surface: 243 240 234;
+  --c-raised: 236 232 224;
+  --c-line: 226 221 211;
+  --c-line-strong: 206 199 186;
+  --c-fg: 48 52 58;
+  --c-fg-strong: 20 23 27;
+  --c-muted: 95 102 112;
+  --c-faint: 142 148 156;
+  --c-accent: 40 104 210;
+  --c-accent-soft: 34 88 176;
+  --c-warn: 176 104 20;
+  --c-ok: 34 128 70;
+  --c-danger: 190 50 50;
+}
+
+/* Text size from the reading settings menu. */
+:root { --reading-size: 1rem; }
+[data-text="small"] { --reading-size: 0.9375rem; }
+[data-text="large"] { --reading-size: 1.0938rem; }
+
 html, body {
-  background-color: #0d1117;
-  color: #c9d1d9;
+  background-color: rgb(var(--c-canvas));
+  color: rgb(var(--c-fg));
+}
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+::selection { background: rgb(var(--c-accent) / 0.28); }
+
+/* Thin, quiet scrollbars for the sidebars. */
+.scroll-quiet { scrollbar-width: thin; scrollbar-color: rgb(var(--c-line-strong)) transparent; }
+.scroll-quiet::-webkit-scrollbar { width: 6px; }
+.scroll-quiet::-webkit-scrollbar-thumb { background: rgb(var(--c-line-strong)); border-radius: 3px; }
+
+/* ─── Article typography ──────────────────────────────────────────────────── */
+.prose-wiki {
+  --tw-prose-body: rgb(var(--c-fg));
+  --tw-prose-headings: rgb(var(--c-fg-strong));
+  --tw-prose-lead: rgb(var(--c-muted));
+  --tw-prose-links: rgb(var(--c-accent-soft));
+  --tw-prose-bold: rgb(var(--c-fg-strong));
+  --tw-prose-counters: rgb(var(--c-muted));
+  --tw-prose-bullets: rgb(var(--c-faint));
+  --tw-prose-hr: rgb(var(--c-line));
+  --tw-prose-quotes: rgb(var(--c-fg));
+  --tw-prose-quote-borders: rgb(var(--c-accent) / 0.5);
+  --tw-prose-captions: rgb(var(--c-muted));
+  --tw-prose-code: rgb(var(--c-fg-strong));
+  --tw-prose-pre-code: rgb(var(--c-fg));
+  --tw-prose-pre-bg: rgb(var(--c-surface));
+  --tw-prose-th-borders: rgb(var(--c-line-strong));
+  --tw-prose-td-borders: rgb(var(--c-line));
+  font-size: var(--reading-size);
+  line-height: 1.75;
+}
+.prose-wiki :where(h2, h3, h4) { scroll-margin-top: 5rem; position: relative; }
+.prose-wiki :where(h2) { padding-bottom: 0.35em; border-bottom: 1px solid rgb(var(--c-line)); }
+.prose-wiki :where(p, li) { text-wrap: pretty; }
+.prose-wiki :where(a) { text-decoration: none; text-underline-offset: 3px; }
+.prose-wiki :where(a):hover { text-decoration: underline; }
+.prose-wiki :where(:not(pre) > code) {
+  background: rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 0.35rem;
+  padding: 0.1em 0.35em;
+  font-weight: 500;
+}
+.prose-wiki :where(:not(pre) > code)::before,
+.prose-wiki :where(:not(pre) > code)::after { content: none; }
+.prose-wiki :where(table) { display: block; overflow-x: auto; font-size: 0.92em; }
+.prose-wiki :where(thead th) { background: rgb(var(--c-surface)); padding: 0.5rem 0.75rem; }
+.prose-wiki :where(tbody td) { padding: 0.45rem 0.75rem; }
+.prose-wiki :where(tbody tr):hover { background: rgb(var(--c-surface) / 0.6); }
+.prose-wiki :where(blockquote) {
+  background: rgb(var(--c-surface) / 0.6);
+  border-radius: 0 0.5rem 0.5rem 0;
+  padding: 0.25rem 1rem;
+  font-style: normal;
+}
+.prose-wiki :where(blockquote p)::before,
+.prose-wiki :where(blockquote p)::after { content: none; }
+.prose-wiki :where(img) { border-radius: 0.5rem; }
+
+/* Heading anchors, added by the page enhancer. */
+.heading-anchor {
+  position: absolute;
+  left: -1.4rem;
+  padding-right: 0.4rem;
+  opacity: 0;
+  color: rgb(var(--c-faint));
+  text-decoration: none !important;
+  transition: opacity 0.15s;
+}
+.prose-wiki :where(h2, h3, h4):hover .heading-anchor,
+.heading-anchor:focus { opacity: 1; }
+
+/* ─── Code blocks (rehype-pretty-code, dual theme) ────────────────────────── */
+.prose-wiki figure[data-rehype-pretty-code-figure] { margin: 1.5em 0; position: relative; }
+.prose-wiki pre {
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 0.6rem;
+  padding: 0.9rem 1rem;
+  font-size: 0.86em;
+  line-height: 1.65;
+  background-color: rgb(var(--c-surface)) !important;
+}
+.prose-wiki pre code { background: none !important; border: 0; padding: 0; }
+.prose-wiki [data-rehype-pretty-code-title] {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.78em;
+  color: rgb(var(--c-muted));
+  border: 1px solid rgb(var(--c-line));
+  border-bottom: 0;
+  border-radius: 0.6rem 0.6rem 0 0;
+  padding: 0.35rem 0.9rem;
+  background: rgb(var(--c-raised));
+}
+.prose-wiki [data-rehype-pretty-code-title] + pre { margin-top: 0; border-radius: 0 0 0.6rem 0.6rem; }
+code[data-theme] span { color: var(--shiki-dark); }
+[data-theme="light"] code[data-theme] span { color: var(--shiki-light); }
+
+.copy-code {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: grid;
+  place-items: center;
+  height: 1.9rem;
+  min-width: 1.9rem;
+  padding: 0 0.45rem;
+  font-size: 0.72rem;
+  border-radius: 0.4rem;
+  border: 1px solid rgb(var(--c-line-strong));
+  background: rgb(var(--c-raised));
+  color: rgb(var(--c-muted));
+  opacity: 0;
+  transition: opacity 0.15s, color 0.15s;
+  cursor: pointer;
+}
+.prose-wiki figure:hover .copy-code,
+.prose-wiki pre:hover + .copy-code,
+.copy-code:focus { opacity: 1; }
+.copy-code:hover { color: rgb(var(--c-fg-strong)); }
+@media (hover: none) { .copy-code { opacity: 1; } }
+
+/* ─── API reference entries ───────────────────────────────────────────────── */
+.prose-wiki .api-item {
+  border: 1px solid rgb(var(--c-line));
+  border-radius: 0.75rem;
+  padding: 0.25rem 1.1rem 0.5rem;
+  margin: 1.25rem 0;
+  background: rgb(var(--c-surface) / 0.45);
+  transition: border-color 0.2s, background 0.2s;
+}
+.prose-wiki .api-item:target,
+.prose-wiki .api-item:has(:target) {
+  border-color: rgb(var(--c-accent) / 0.6);
+  background: rgb(var(--c-accent) / 0.06);
+}
+.prose-wiki .api-item > :where(h2, h3) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 0;
+  margin-top: 0.75rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.02em;
+}
+.prose-wiki .api-item > :where(h2, h3) code {
+  font-size: 0.92em;
+  white-space: normal;
+  word-break: break-word;
+}
+.api-kind {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 9999px;
+  padding: 0.1rem 0.5rem;
+  background: rgb(var(--c-accent) / 0.12);
+  color: rgb(var(--c-accent-soft));
+}
+.api-kind-endpoint, .api-kind-command { background: rgb(var(--c-ok) / 0.13); color: rgb(var(--c-ok)); }
+.api-kind-field, .api-kind-type { background: rgb(var(--c-warn) / 0.14); color: rgb(var(--c-warn)); }
+.api-open {
+  margin-left: auto;
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: rgb(var(--c-muted)) !important;
+}
+.api-open:hover { color: rgb(var(--c-accent-soft)) !important; }
+
+/* Reading progress bar at the top of doc pages. */
+.reading-progress {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: 2px;
+  z-index: 60;
+  transform-origin: 0 50%;
+  background: rgb(var(--c-accent));
 }

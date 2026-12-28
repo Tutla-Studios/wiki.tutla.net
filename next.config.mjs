@@ -40,6 +40,10 @@ const nextConfig = {
   // unauthenticated-RCE advisories in 2026 were in that code path).
   images: { unoptimized: true },
   productionBrowserSourceMaps: false,
+  // Next keeps next-mdx-remote outside its server bundle by default, which
+  // gives it a second copy of React during server rendering ("reading
+  // 'useState' of null"). Bundling it lets pages render on the server.
+  transpilePackages: ["next-mdx-remote"],
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

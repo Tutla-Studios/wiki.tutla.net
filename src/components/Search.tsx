@@ -1,6 +1,6 @@
 "use client"
 import { useEffect, useRef, useState } from "react"
-import { Search as SearchIcon, ArrowRight, FileText } from "lucide-react"
+import { Search as SearchIcon, ArrowRight, FileText, Braces } from "lucide-react"
 
 type Hit = { title: string; summary: string; path: string; snippetHtml: string }
 
@@ -81,11 +81,11 @@ export default function Search() {
   }
 
   return (
-    <div className="relative w-full max-w-lg" ref={boxRef}>
+    <div className="relative mx-auto w-full max-w-lg" ref={boxRef}>
       {/* Input */}
       <div className="relative flex items-center">
         <SearchIcon
-          className="absolute left-3 text-[#8b949e] pointer-events-none"
+          className="absolute left-3 text-muted pointer-events-none"
           size={15}
         />
         <input
@@ -97,22 +97,22 @@ export default function Search() {
           placeholder="Search wiki…"
           onFocus={() => query && setOpen(true)}
           className={`
-            w-full bg-[#0d1117] border text-[#c9d1d9] placeholder-[#484f58]
+            w-full bg-canvas border text-fg placeholder-faint
             pl-9 pr-16 py-2 text-sm rounded-lg
             transition-all duration-150 outline-none
             ${open && results.length > 0
-              ? "border-[#388bfd] ring-1 ring-[#388bfd]/30 rounded-b-none"
-              : "border-[#30363d] hover:border-[#484f58] focus:border-[#388bfd] focus:ring-1 focus:ring-[#388bfd]/30"
+              ? "border-accent ring-1 ring-accent/30 rounded-b-none"
+              : "border-line-strong hover:border-faint focus:border-accent focus:ring-1 focus:ring-accent/30"
             }
           `}
         />
         {/* Kbd hint */}
         <span className="absolute right-3 flex items-center gap-0.5 pointer-events-none">
           {loading ? (
-            <span className="w-3 h-3 border border-[#484f58] border-t-[#388bfd] rounded-full animate-spin" />
+            <span className="w-3 h-3 border border-faint border-t-accent rounded-full animate-spin" />
           ) : (
             <>
-              <kbd className="text-[10px] text-[#484f58] bg-[#161b22] border border-[#30363d] rounded px-1 py-0.5 font-mono leading-none">
+              <kbd className="text-[10px] text-faint bg-surface border border-line-strong rounded px-1 py-0.5 font-mono leading-none">
                 ⌘K
               </kbd>
             </>
@@ -122,7 +122,7 @@ export default function Search() {
 
       {/* Dropdown */}
       {open && results.length > 0 && (
-        <div className="absolute left-0 right-0 bg-[#161b22] border border-[#388bfd]/40 border-t-0 rounded-b-lg shadow-2xl shadow-black/60 max-h-80 overflow-y-auto z-50 divide-y divide-[#21262d]">
+        <div className="absolute left-0 right-0 bg-surface border border-accent/40 border-t-0 rounded-b-lg shadow-2xl shadow-black/30 max-h-80 overflow-y-auto z-50 divide-y divide-line">
           {results.map((hit, i) => (
             <a
               key={hit.path}
@@ -131,35 +131,36 @@ export default function Search() {
               className={`
                 flex items-start gap-3 px-4 py-3 cursor-pointer no-underline
                 transition-colors duration-75 group
-                ${i === active ? "bg-[#388bfd]/10" : "hover:bg-[#21262d]"}
+                ${i === active ? "bg-accent/10" : "hover:bg-line"}
               `}
             >
               {/* Icon */}
-              <span className={`mt-0.5 flex-shrink-0 ${i === active ? "text-[#388bfd]" : "text-[#484f58] group-hover:text-[#8b949e]"} transition-colors`}>
-                <FileText size={14} />
+              <span className={`mt-0.5 flex-shrink-0 ${i === active ? "text-accent" : "text-faint group-hover:text-muted"} transition-colors`}>
+                {hit.path.endsWith("/api-reference") ? <Braces size={14} /> : <FileText size={14} />}
               </span>
 
               {/* Text */}
               <div className="flex-1 min-w-0">
-                <div className={`text-sm font-semibold truncate ${i === active ? "text-[#79c0ff]" : "text-[#c9d1d9]"}`}>
+                <div className={`text-sm font-semibold truncate ${i === active ? "text-accent-soft" : "text-fg"}`}>
                   {hit.title}
+                  <span className="ml-2 text-[11px] font-normal text-faint">{hit.path.split("/").filter(Boolean)[0]}</span>
                 </div>
                 <div
-                  className="text-xs text-[#8b949e] mt-0.5 line-clamp-2 leading-relaxed
-                    [&_mark]:bg-[#f0883e]/20 [&_mark]:text-[#f0883e] [&_mark]:rounded-sm [&_mark]:px-0.5"
+                  className="text-xs text-muted mt-0.5 line-clamp-2 leading-relaxed
+                    [&_mark]:bg-warn/20 [&_mark]:text-warn [&_mark]:rounded-sm [&_mark]:px-0.5"
                   dangerouslySetInnerHTML={{ __html: hit.snippetHtml /* escaped server-side */ }}
                 />
               </div>
 
               {/* Arrow */}
-              <span className={`mt-0.5 flex-shrink-0 transition-all duration-150 ${i === active ? "text-[#388bfd] translate-x-0.5" : "text-transparent"}`}>
+              <span className={`mt-0.5 flex-shrink-0 transition-all duration-150 ${i === active ? "text-accent translate-x-0.5" : "text-transparent"}`}>
                 <ArrowRight size={13} />
               </span>
             </a>
           ))}
 
           {/* Footer hint */}
-          <div className="px-4 py-2 flex items-center gap-3 text-[10px] text-[#484f58] bg-[#0d1117]/60">
+          <div className="px-4 py-2 flex items-center gap-3 text-[10px] text-faint bg-canvas/60">
             <span><kbd className="font-mono">↑↓</kbd> navigate</span>
             <span><kbd className="font-mono">↵</kbd> open</span>
             <span><kbd className="font-mono">esc</kbd> close</span>
@@ -169,8 +170,8 @@ export default function Search() {
 
       {/* No results */}
       {open && query && !loading && results.length === 0 && (
-        <div className="absolute left-0 right-0 bg-[#161b22] border border-[#388bfd]/40 border-t-0 rounded-b-lg shadow-2xl shadow-black/60 z-50 px-4 py-6 text-center">
-          <p className="text-sm text-[#484f58]">No results for <span className="text-[#8b949e]">{"\""}{query}{"\""}</span></p>
+        <div className="absolute left-0 right-0 bg-surface border border-accent/40 border-t-0 rounded-b-lg shadow-2xl shadow-black/30 z-50 px-4 py-6 text-center">
+          <p className="text-sm text-faint">No results for <span className="text-muted">{"\""}{query}{"\""}</span></p>
         </div>
       )}
     </div>
