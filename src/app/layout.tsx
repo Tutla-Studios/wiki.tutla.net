@@ -16,7 +16,7 @@ const BASE = process.env.NEXT_PUBLIC_BASE_URL || "https://wiki.tutla.net";
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE),
-  title: { default: "Tutla Wiki", template: "%s | Tutla Wiki" },
+  title: { default: "Tutla Wiki", template: "Tutla Wiki: %s" },
   description:
     "The official Tutla Wiki — documentation for Tutla plugins, mods, apps, developer tools, and libraries. Open-source and community-driven.",
   keywords: [

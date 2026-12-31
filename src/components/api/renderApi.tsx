@@ -191,7 +191,7 @@ async function renderItem(ref: ApiReference, group: ApiGroup, item: ApiItem) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "TechArticle",
-    headline: `${item.name} — ${ref.title}`,
+    headline: `${item.name} (${ref.title})`,
     ...(item.summary ? { description: item.summary } : {}),
     url: `${SITE_URL}${item.url}`,
     isPartOf: { "@type": "WebPage", name: ref.title, url: `${SITE_URL}${ref.url}` },
@@ -276,20 +276,20 @@ export async function apiPageMetadata(slugParts: string[]): Promise<Metadata | n
   if (groupId) {
     const group = findApiGroup(ref, groupId)
     if (!group) return null
-    title = `${group.name} — ${ref.title}`
+    title = `${group.name} (${ref.title})`
     description = group.summary || `${group.name} in the ${ref.title}`
     url = group.url
     if (itemId) {
       const hit = findApiItem(ref, groupId, itemId)
       if (!hit) return null
-      title = `${hit.item.name} — ${ref.title}`
+      title = `${hit.item.name} (${ref.title})`
       description = hit.item.summary || `${hit.item.name} in ${group.name}, ${ref.title}`
       url = hit.item.url
     }
   }
   const full = `${SITE_URL}${url}`
   return {
-    title: `${title} — ${SITE_NAME}`,
+    title,
     description,
     alternates: { canonical: full },
     openGraph: { title, description, url: full, siteName: SITE_NAME, type: "article" },

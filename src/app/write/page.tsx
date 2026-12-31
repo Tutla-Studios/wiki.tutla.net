@@ -10,7 +10,7 @@ import WriteEditor, { type EditorPage } from "@/components/write/WriteEditor"
 export const dynamic = "force-dynamic"
 
 export const metadata: Metadata = {
-  title: "Write a page — Tutla Wiki",
+  title: "Write a page",
   description: "Write or edit a Tutla Wiki page in the browser, with a live preview.",
   robots: { index: false, follow: false },
 }

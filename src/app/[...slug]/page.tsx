@@ -168,9 +168,9 @@ export async function generateMetadata({
   try {
   const resolvedParams = await params
   const slugParts = (resolvedParams.slug ?? ["index"]).map((s) => s.toLowerCase())
-  if (!isSafeSlug(slugParts)) return { title: SITE_NAME, robots: { index: false } }
+  if (!isSafeSlug(slugParts)) return { title: { absolute: SITE_NAME }, robots: { index: false } }
 
-  if (slugParts[1] === API_SEGMENT) return (await apiPageMetadata(slugParts)) ?? { title: SITE_NAME }
+  if (slugParts[1] === API_SEGMENT) return (await apiPageMetadata(slugParts)) ?? { title: { absolute: SITE_NAME } }
 
   const filePath = resolveFilePath(slugParts)
   if (!filePath && slugParts[0] === HOW_DO_I) {
@@ -178,7 +178,7 @@ export async function generateMetadata({
       const t = "How do I"
       const d = "Short answers to common questions about Tutla projects, collected from every project's FAQ."
       return {
-        title: `${t} — ${SITE_NAME}`,
+        title: t,
         description: d,
         alternates: { canonical: `${SITE_URL}/${HOW_DO_I}` },
         openGraph: { title: t, description: d, url: `${SITE_URL}/${HOW_DO_I}`, siteName: SITE_NAME, type: "website" },
@@ -189,7 +189,7 @@ export async function generateMetadata({
       const d = entry.answer.length > 160 ? entry.answer.slice(0, 157).trimEnd() + "…" : entry.answer
       const url = `${SITE_URL}${entry.url}`
       return {
-        title: `${entry.question} — ${entry.projectTitle} — ${SITE_NAME}`,
+        title: `${entry.question} (${entry.projectTitle})`,
         description: d,
         alternates: { canonical: url },
         openGraph: { title: entry.question, description: d, url, siteName: SITE_NAME, type: "article" },
@@ -197,7 +197,7 @@ export async function generateMetadata({
         robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
       }
     }
-    return { title: SITE_NAME }
+    return { title: { absolute: SITE_NAME } }
   }
   if (!filePath) {
     const remote = await findRemotePage(slugParts)
@@ -207,7 +207,7 @@ export async function generateMetadata({
       const rDesc = String(remoteContent.data.summary ?? `${rTitle} on ${SITE_NAME}`)
       const rUrl = `${SITE_URL}${remote.slug}`
       return {
-        title: `${rTitle} — ${SITE_NAME}`,
+        title: rTitle,
         description: rDesc,
         alternates: { canonical: rUrl },
         openGraph: { title: rTitle, description: rDesc, url: rUrl, siteName: SITE_NAME, type: "article" },
@@ -217,12 +217,12 @@ export async function generateMetadata({
     }
     if (slugParts.length === 2 && slugParts[1] === "faq" && (await getProjectSidebar(slugParts[0]))?.faq) {
       return {
-        title: `FAQ — ${SITE_NAME}`,
+        title: "FAQ",
         description: `Frequently asked questions about ${slugParts[0]}`,
         alternates: { canonical: `${SITE_URL}/${slugParts.join("/")}` },
       }
     }
-    return { title: SITE_NAME }
+    return { title: { absolute: SITE_NAME } }
   }
 
   const fileContent = fs.readFileSync(filePath, "utf8")
@@ -230,7 +230,7 @@ export async function generateMetadata({
 
   const canonicalUrl = `${SITE_URL}/${slugParts.filter((s) => s !== "index").join("/")}`
   const firstImage = getFirstImage(content)
-  const title = data.title ? `${data.title} — ${SITE_NAME}` : SITE_NAME
+  const title = data.title ? String(data.title) : { absolute: SITE_NAME }
   const description = data.summary || `${data.title} on ${SITE_NAME}`
   const redir = data.redirect
   if (redir){
@@ -275,7 +275,7 @@ export async function generateMetadata({
   } catch (error) {
     unstable_rethrow(error) // let redirect()/notFound() through
     console.error("Error in generateMetadata:", error)
-    return { title: SITE_NAME }
+    return { title: { absolute: SITE_NAME } }
   }
 }
 
