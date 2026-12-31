@@ -164,6 +164,7 @@ async function renderGroup(ref: ApiReference, group: ApiGroup) {
       headings={headings}
       editUrl={group.editUrl ?? sourceUrl(ref)}
       breadcrumbs={[ref.project, API_SEGMENT, group.id]}
+      linkAllCrumbs
       links={sidebar?.links}
       badges={
         <>
@@ -210,6 +211,7 @@ async function renderItem(ref: ApiReference, group: ApiGroup, item: ApiItem) {
         headings={rendered.headings}
         editUrl={group.editUrl ?? sourceUrl(ref)}
         breadcrumbs={[ref.project, API_SEGMENT, group.id, item.id]}
+        linkAllCrumbs
         links={sidebar?.links}
         badges={
           <>

@@ -28,6 +28,7 @@ import {
   getMountPages,
   getMountSidebarRaw,
   fetchMountFile,
+  rewriteLinks,
   findRemotePage,
   loadRemoteContent,
   remoteTitle,
@@ -242,7 +243,12 @@ async function remoteRoot(mount: GithubMount, raw: unknown): Promise<SourceRoot 
         rel: p.relPath,
         oldSlug: p.slug,
         editUrl: `https://github.com/${owner}/${repo}/${ref === "HEAD" ? "blob" : "edit"}/${ref}/${p.repoPath}`,
-        read: () => fetchMountFile(mount, p.repoPath),
+        // Relative links such as ../guide/kits.md point at repository files: turn them into wiki URLs,
+        // as synced pages do, or the reference links to paths like /pvp-plus/guide/kits.md that 404.
+        read: async () => {
+          const text = await fetchMountFile(mount, p.repoPath)
+          return text === null || !/\.md$/i.test(p.relPath) ? text : rewriteLinks(text, p, pages)
+        },
       })
     }
   }

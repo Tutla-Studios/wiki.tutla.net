@@ -284,7 +284,7 @@ function rawUrl(page: RemotePage, repoPath: string): string {
 }
 
 // Rewrite repo-relative links/images in markdown so they work on the wiki.
-function rewriteLinks(md: string, page: RemotePage, pages: RemotePage[]): string {
+export function rewriteLinks(md: string, page: RemotePage, pages: RemotePage[]): string {
   const dir = page.repoPath.split("/").slice(0, -1)
   return md.replace(/(!?)\[([^\]]*)\]\(([^)\s]+)((?:\s+"[^"]*")?)\)/g, (full, bang, text, url, title) => {
     if (/^([a-z][a-z0-9+.-]*:|#|\/\/)/i.test(url)) return full

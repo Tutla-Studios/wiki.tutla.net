@@ -2,7 +2,7 @@ import Link from "next/link"
 import { ReactNode } from "react"
 import { ChevronLeft, ChevronRight, Github, PenLine } from "lucide-react"
 import { DocNode, SidebarLinks } from "@/lib/docs"
-import { getPrevNext } from "@/lib/nav"
+import { flattenLeaves, getPrevNext } from "@/lib/nav"
 import DocSidebar from "./DocSidebar"
 import DocToc from "./DocToc"
 import DocNavbar from "./DocNavbar"
@@ -22,6 +22,8 @@ interface DocLayoutProps {
   created?: string
   updated?: string
   breadcrumbs: string[]
+  /** Link every crumb, for pages whose parent paths are all pages (API reference). */
+  linkAllCrumbs?: boolean
   links?: SidebarLinks
   /** Small labels next to the title, such as an API entry's kind. */
   badges?: ReactNode
@@ -54,6 +56,7 @@ export default function DocLayout({
   created,
   updated,
   breadcrumbs,
+  linkAllCrumbs,
   links,
   badges,
   toolbar,
@@ -63,6 +66,9 @@ export default function DocLayout({
 }: DocLayoutProps) {
   const { prev, next } = getPrevNext(docsTree, currentSlug)
   const sideTitle = sidebarTitle ?? title
+  // A folder without an index page has no URL, so its crumb is plain text rather than a link to a 404.
+  const pages = new Set(flattenLeaves(docsTree).map((l) => l.slug.toLowerCase()))
+  const crumbIsPage = (href: string, i: number) => linkAllCrumbs || i === 0 || pages.has(href.toLowerCase())
 
   return (
     <div className="min-h-screen bg-canvas text-fg">
@@ -87,6 +93,8 @@ export default function DocLayout({
                     <span key={i} className="flex items-center gap-1.5">
                       {last ? (
                         <span className="capitalize text-fg">{crumbLabel(crumb)}</span>
+                      ) : !crumbIsPage(href, i) ? (
+                        <span className="capitalize text-muted">{crumbLabel(crumb)}</span>
                       ) : (
                         <Link href={href} className="capitalize text-muted no-underline transition-colors hover:text-fg">
                           {crumbLabel(crumb)}
